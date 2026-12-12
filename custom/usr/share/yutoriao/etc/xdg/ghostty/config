@@ -1,4 +1,5 @@
 # Ghostty default configuration
 
-theme = One Half Dark
+# No theme here. The user config loads this file with config-file, and Ghostty
+# reads config-file includes last. A theme here would override "theme = noctalia".
 quit-after-last-window-closed = false

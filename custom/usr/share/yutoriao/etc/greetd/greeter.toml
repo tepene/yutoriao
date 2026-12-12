@@ -1,0 +1,11 @@
+# YutoriAo defaults for noctalia-greeter.
+# A tmpfiles rule links this file to /var/lib/noctalia-greeter/greeter.toml.
+# The greeter never writes to greeter.toml. Changes from the login screen go to sync.toml.
+# https://github.com/noctalia-dev/noctalia-greeter/blob/main/docs/user/configuration.md
+
+[session]
+default = "niri"
+
+[appearance.wallpaper]
+path = "/usr/share/backgrounds/green_blue_polygonal.jpg"
+fill_mode = "crop"

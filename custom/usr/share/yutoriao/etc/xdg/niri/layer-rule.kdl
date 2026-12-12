@@ -1,1 +1,17 @@
 // https://yalter.github.io/niri/Configuration%3A-Layer-Rules.html
+
+// Stationary wallpaper: Noctalia draws the wallpaper on the niri backdrop.
+// The workspaces must be transparent (background-color in layout.kdl),
+// so that the backdrop is visible at all times.
+// https://docs.noctalia.dev/noctalia/compositor-settings/niri/ (Option 2)
+layer-rule {
+    match namespace="^noctalia-wallpaper"
+    place-within-backdrop true
+}
+
+// No workspace shadows in the overview, because the workspaces are transparent.
+overview {
+    workspace-shadow {
+        off
+    }
+}

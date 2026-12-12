@@ -13,15 +13,9 @@ ln -sf /usr/share/yutoriao/etc/greetd /etc/greetd
 ## XDG_CONFIG_DIRS not supported -> https://niri-wm.github.io/niri/Integrating-niri.html#configuration
 ln -sf /usr/share/yutoriao/etc/xdg/niri /etc/niri
 
-# Remove fuzzel default config, we have a custom one at /usr/share/yutoriao/etc/xdg/fuzzel
-rm -rf /etc/xdg/fuzzel
-
-# Remove waybar default config, we have a custom one at /usr/share/yutoriao/etc/xdg/waybar
-# XDG_CONFIG_DIRS not supported -> https://github.com/Alexays/Waybar/wiki/Configuration#config-file
-rm -rf /etc/xdg/waybar
-ln -sf /usr/share/yutoriao/etc/xdg/waybar /etc/xdg/waybar
-
-# Link custom scripts to /usr/bin/ since setting PATH via /usr/lib/environment.d/ is not working
-find /usr/share/yutoriao/bin -maxdepth 1 -type f -exec ln -sf {} /usr/bin/ \;
+# Copy user config files for new users
+## The niri and Ghostty user configs only include the system configs. Noctalia themes
+## need a user config, because they add their includes there.
+cp -a /usr/share/yutoriao/etc/skel/. /etc/skel/
 
 echo "::endgroup::"

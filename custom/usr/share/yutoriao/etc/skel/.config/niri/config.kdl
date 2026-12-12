@@ -1,0 +1,6 @@
+// User niri configuration.
+// Load the YutoriAo system configuration first.
+include "/etc/niri/config.kdl"
+
+// Put your own settings below this line. They override the system configuration.
+// Noctalia adds an include for its colors (noctalia.kdl) at the end of this file.

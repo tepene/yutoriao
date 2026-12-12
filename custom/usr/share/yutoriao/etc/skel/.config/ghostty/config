@@ -1,0 +1,6 @@
+# User Ghostty configuration.
+# Load the YutoriAo system configuration.
+config-file = /usr/share/yutoriao/etc/xdg/ghostty/config
+
+# Put your own settings below this line.
+# Noctalia sets "theme = noctalia" in this file, so that Ghostty uses the wallpaper colors.
