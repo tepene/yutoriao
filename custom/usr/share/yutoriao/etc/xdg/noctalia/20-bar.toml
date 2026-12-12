@@ -1,0 +1,124 @@
+# YutoriAo bar: Omarchy layout and look, GNOME click behavior.
+# Thin, full width, square, icons only.
+# References:
+#   https://github.com/noctalia-dev/noctalia/blob/main/docs/user/bar/index.mdx
+#   https://github.com/noctalia-dev/noctalia/blob/main/docs/user/bar/actions.mdx
+#   https://github.com/omacom/omarchy/blob/master/config/waybar/config.jsonc
+
+# Panels open under the widget that you click, not at the bar center.
+# Example: a click on the status icons at the right opens the control center at the right edge.
+[shell.panel]
+control_center_placement       = "attached"
+session_placement              = "attached"
+open_near_click_control_center = true
+open_near_click_session        = true
+
+# The full control center (Home tab with sidebar) opens only from the control-center widget,
+# from a right click on an empty part of the bar, or with Mod+S.
+# A widget that opens one tab (calendar, audio, network, bluetooth) shows only that tab.
+[control_center]
+sidebar         = "compact"
+sidebar_section = "none"
+hidden_tabs     = ["weather"]   # offline_mode = true blocks weather data
+
+[bar]
+order = ["default"]
+
+[bar.default]
+position             = "top"
+thickness            = 26
+margin_ends          = 0       # full width
+margin_edge          = 0
+radius               = 0
+concave_edge_corners = false
+background_opacity   = 1.0
+compositor_blur      = false
+shadow               = false
+border_width         = 0.0
+capsule              = false
+padding              = 10
+widget_spacing       = 12
+font_family          = "JetBrains Mono"
+font_weight          = 500
+
+start  = ["launcher", "workspaces"]
+center = ["clock", "privacy", "caffeine", "notifications"]
+end    = ["tray", "bluetooth", "network", "volume", "sysmon", "battery", "control-center"]
+
+# ── Left ─────────────────────────────────────────────────────────────────────
+
+# Menu button. Right click opens a terminal, as in Omarchy.
+[widget.launcher.actions]
+right = "exec xdg-terminal-exec"
+
+# Workspace numbers. Empty workspaces stay visible, but dimmed.
+[widget.workspaces]
+style                     = "regular"
+show_labels               = true
+label_source              = "id"
+labels_only_when_occupied = false
+hide_when_empty           = false
+active_pill_size          = 1.0
+inactive_pill_size        = 1.0
+focused_color             = "primary"
+occupied_color            = "on_surface"
+empty_color               = "outline_variant"
+
+# ── Center ───────────────────────────────────────────────────────────────────
+
+# Clock opens calendar and notifications, as in GNOME.
+[widget.clock]
+format         = "{:%A %H:%M}"
+tooltip_format = "{:%A, %d. %B %Y}"
+
+[widget.clock.actions]
+left = "panel-toggle control-center calendar"
+
+# Shows only while an application uses the screen, camera or microphone.
+[widget.privacy]
+hide_inactive = true
+
+# Shows only while there are unread notifications.
+[widget.notifications]
+hide_when_no_unread = true
+
+# ── Right ────────────────────────────────────────────────────────────────────
+
+# Tray icons stay in a drawer until you open it.
+[widget.tray]
+drawer = true
+
+# Each status icon opens only its own tab, under the icon.
+[widget.bluetooth]
+show_label = false
+
+[widget.bluetooth.actions]
+left = "panel-toggle control-center bluetooth"
+
+[widget.network]
+show_label = false
+
+[widget.network.actions]
+left = "panel-toggle control-center network"
+
+[widget.volume]
+show_label = false
+
+[widget.volume.actions]
+left = "panel-toggle control-center audio"
+
+# CPU icon only. A click opens btop, as in Omarchy.
+[widget.sysmon]
+stat          = "cpu_usage"
+visualization = "none"
+show_value    = false
+
+[widget.sysmon.actions]
+left = "exec xdg-terminal-exec btop"
+
+# Battery icon only. A click opens the session menu (lock, log out, restart, shut down).
+[widget.battery]
+show_label = false
+
+[widget.battery.actions]
+left = "panel-toggle session"

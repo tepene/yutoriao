@@ -1,0 +1,15 @@
+[Unit]
+Description=Let Flatpak apps read the Noctalia GTK colors
+Documentation=https://github.com/noctalia-dev/noctalia/blob/main/docs/user/theming/app-theming.mdx
+ConditionPathExists=/usr/bin/flatpak
+After=local-fs.target
+
+[Service]
+Type=oneshot
+# Read-only access to the GTK color files only. Flatpak stores the global override
+# in /var/lib/flatpak/overrides/global. The command does not change an existing value.
+ExecStart=/usr/bin/flatpak override --system --filesystem=xdg-config/gtk-3.0:ro --filesystem=xdg-config/gtk-4.0:ro
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,46 @@
+# YutoriAo system defaults for the Noctalia shell.
+# Noctalia reads this file through XDG_CONFIG_DIRS (see 11-yutoriao-xdg.conf).
+# Files in ~/.config/noctalia/ and changes from the Settings window override these values.
+# Reference: https://github.com/noctalia-dev/noctalia/blob/main/example.toml
+
+[shell]
+offline_mode        = true    # block all outgoing HTTP from the shell
+telemetry_enabled   = false   # no anonymous startup ping
+polkit_agent        = true    # the image has no other polkit agent
+
+# Colors come from the default wallpaper. Noctalia builds the palette locally,
+# so this works with offline_mode = true.
+# https://github.com/noctalia-dev/noctalia/blob/main/docs/user/theming/index.mdx
+[theme]
+mode             = "dark"
+source           = "wallpaper"
+wallpaper_scheme = "soft"       # close to the image, with gentle saturation
+terminal_colors  = "standard"   # keep red and green recognizable in diffs and errors
+
+# Apply the wallpaper colors to other applications.
+# niri and Ghostty need the user files from /etc/skel (see /usr/share/yutoriao/etc/skel).
+# https://github.com/noctalia-dev/noctalia/blob/main/docs/user/theming/app-theming.mdx
+[theme.templates]
+enable_builtin_templates   = true
+builtin_ids                = ["niri", "ghostty", "gtk3", "gtk4", "btop"]
+enable_community_templates = false   # offline_mode = true blocks them anyway
+
+[wallpaper]
+enabled   = true
+fill_mode = "crop"
+
+[wallpaper.default]
+path = "/usr/share/backgrounds/green_blue_polygonal.jpg"
+
+[lockscreen]
+enabled = true
+
+[idle.behavior.lock]
+timeout = 600
+action  = "lock"
+enabled = true
+
+[idle.behavior.screen-off]
+timeout = 660
+action  = "screen_off"
+enabled = true

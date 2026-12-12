@@ -5,8 +5,14 @@
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// This line starts waybar, a commonly used bar for Wayland compositors.
-// spawn-at-startup "waybar"
+// Start the Noctalia shell: bar, launcher, notifications, wallpaper, lock screen and idle.
+// https://docs.noctalia.dev/noctalia/compositor-settings/niri/
+spawn-at-startup "noctalia"
+
+// Noctalia needs this, so that a click on a notification can focus the application.
+debug {
+    honor-xdg-activation-with-invalid-serial
+}
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
