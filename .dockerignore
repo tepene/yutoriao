@@ -1,0 +1,11 @@
+# Keep secrets, build output and local files out of the build context.
+# The Containerfile copies only build/ and custom/, but podman sends the whole
+# context to the build. These patterns apply to the top level of the repository.
+cosign.key
+output
+_build_*
+_build-*
+iso/*.local
+docs
+.*
+*.md
