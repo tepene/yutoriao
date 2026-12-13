@@ -146,7 +146,7 @@ jobs:
           source_id="$(podman image inspect "${source}" --format '{{.Id}}')"
 
           podman run --rm \
-            --mount "type=image,src=${source},dest=/chunkah" \
+            --mount "type=image,src=${source},target=/chunkah" \
             --volume "${config_dir}:/run/src:ro,Z" \
             --env SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
             "${CHUNKAH_IMAGE}" \

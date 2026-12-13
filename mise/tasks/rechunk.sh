@@ -38,7 +38,7 @@ rechunk() {
   podman inspect "${SOURCE}" >"${config_dir}/config.json"
 
   podman run --rm \
-    --mount "type=image,src=${SOURCE},dest=/chunkah" \
+    --mount "type=image,src=${SOURCE},target=/chunkah" \
     --volume "${config_dir}:/run/src:ro,Z" \
     "${CHUNKAH_IMAGE}" \
     build \
