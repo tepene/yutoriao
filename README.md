@@ -5,9 +5,13 @@ image designed for stability, focus, and mental spaciousness. Built upon the rob
 of [Universal Blue](https://github.com/ublue-os), it is a curated "branch" of the cloud-native
 desktop forest.
 
-> [!CAUTION] Early Growth Phase (Alpha) YutoriAo is currently in early Alpha. Like a young
-> sprout, it is still establishing its roots. Expect frequent changes, potential breaking
-> updates, and unpolished edges. Use in production at your own risk.
+> [!CAUTION]
+>
+> **Early Growth Phase (Alpha)**
+>
+> YutoriAo is currently in early Alpha. Like a young sprout, it is still establishing its roots.
+> Expect frequent changes, potential breaking updates, and unpolished edges. Use in production
+> at your own risk.
 
 ## The Philosophy
 
@@ -45,7 +49,7 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter)                                                |
 | Theme        | Colors from the wallpaper, applied to niri, Ghostty, GTK and btop                                                               |
 | Privacy      | The shell sends no HTTP requests (`offline_mode = true`)                                                                        |
-| Applications | Flatpak (Flathub)                                                                                                               |
+| Applications | Flatpak (Flathub) and Homebrew                                                                                                  |
 | Containers   | Podman and distrobox                                                                                                            |
 
-Planned additions: Homebrew, Docker, and libvirt with QEMU.
+Planned additions: Docker, and libvirt with QEMU.
