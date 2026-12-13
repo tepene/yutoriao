@@ -162,7 +162,8 @@ jobs:
           for tag in ${TAGS}; do
             podman tag "${target}" "localhost/${IMAGE_NAME}:${tag}"
           done
-          podman untag "${target}"
+          # With one argument, untag would remove all names of the image.
+          podman untag "${target}" "${target}"
 
           # Free the disk space of the image before the rechunk.
           podman rmi --force "${source_id}" || true
