@@ -23,6 +23,9 @@ env:
   IMAGE_VENDOR: "${{ github.repository_owner }}"
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}" # do not edit
   DEFAULT_TAG: "stable"
+  # chunkah splits the image into layers by package (Rechunk image step).
+  # Keep the same version as in mise/config.toml. Renovate updates both.
+  CHUNKAH_IMAGE: "quay.io/coreos/chunkah:v0.7.1@sha256:71e593421c5de7dcc7c8c5c50e98d3bac572055a76f399f61a491d123c20a523"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
@@ -125,6 +128,48 @@ jobs:
             ${{ steps.version.outputs.fedora }}
             ${{ steps.version.outputs.version }}
           oci: false
+
+      # Split the image into layers by package, so that an update downloads only
+      # the changed packages. The same command as "mise run rechunk".
+      # The image config keeps the labels (containers.bootc, version). The tags
+      # move to the rechunked image, so the push and the signature use it.
+      - name: Rechunk image
+        env:
+          TAGS: ${{ steps.build_image.outputs.tags }}
+        run: |
+          set -euo pipefail
+
+          source="localhost/${IMAGE_NAME}:${DEFAULT_TAG}"
+          target="localhost/${IMAGE_NAME}:${DEFAULT_TAG}-chunked"
+          config_dir="$(mktemp -d)"
+          podman inspect "${source}" > "${config_dir}/config.json"
+          source_id="$(podman image inspect "${source}" --format '{{.Id}}')"
+
+          podman run --rm \
+            --mount "type=image,src=${source},dest=/chunkah" \
+            --volume "${config_dir}:/run/src:ro,Z" \
+            --env SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
+            "${CHUNKAH_IMAGE}" \
+            build \
+            --config /run/src/config.json \
+            --tag "${target}" \
+            --max-layers 128 \
+            --prune /sysroot/ \
+            --label ostree.commit- \
+            --label ostree.final-diffid- \
+            | podman load --quiet
+
+          for tag in ${TAGS}; do
+            podman tag "${target}" "localhost/${IMAGE_NAME}:${tag}"
+          done
+          podman untag "${target}"
+
+          # Free the disk space of the image before the rechunk.
+          podman rmi --force "${source_id}" || true
+
+          podman image inspect "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" \
+            --format 'Layers: {{len .RootFS.Layers}}, bootc: {{index .Labels "containers.bootc"}}, version: {{index .Labels "org.opencontainers.image.version"}}'
+          df -h /
 
       # These `if` statements are so that pull requests for your custom images do not make it publish any packages under your name without you knowing
       # They also check if the runner is on the default branch so that things like the merge queue (if you enable it), are going to work

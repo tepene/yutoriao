@@ -7,6 +7,18 @@
   // Do not rebase when the default branch is updated
   "rebaseWhen": "never",
 
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update the pinned chunkah image in the build workflow and the mise config",
+      "fileMatch": ["^\\.github/workflows/build\\.yml$", "^mise/config\\.toml$"],
+      "matchStrings": [
+        "CHUNKAH_IMAGE\\s*[:=]\\s*\"(?<depName>quay\\.io/coreos/chunkah):(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]+)\"",
+      ],
+      "datasourceTemplate": "docker",
+    },
+  ],
+
   "packageRules": [
     {
       "automerge": true,

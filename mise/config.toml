@@ -16,6 +16,10 @@ IMAGE_NAME = "{{ get_env(name='IMAGE_NAME', default='yutoriao') }}"
 IMAGE_TAG = "{{ get_env(name='IMAGE_TAG', default='dev') }}"
 
 
+# chunkah splits the image into layers by package (mise run rechunk).
+# https://github.com/coreos/chunkah
+CHUNKAH_IMAGE = "quay.io/coreos/chunkah:v0.7.1@sha256:71e593421c5de7dcc7c8c5c50e98d3bac572055a76f399f61a491d123c20a523"
+
 # The test VM runs in the libvirt session of the current user, without root.
 LIBVIRT_DEFAULT_URI = "qemu:///session"
 VM_NAME = "{{ get_env(name='VM_NAME', default='yutoriao-test') }}"

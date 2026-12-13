@@ -76,6 +76,7 @@ mise run vm                  # build the image, start the test VM, remove old bu
 | `mise run vm:ssh`   | Connect to the VM as root                                              |
 | `mise run vm:rm`    | Remove the VM and its disk                                             |
 | `mise run vm:prune` | Remove unused base disks and old image builds                          |
+| `mise run rechunk`  | Split the local image into layers by package (chunkah)                 |
 | `mise run lint`     | Check the shell scripts and the ujust recipes                          |
 | `mise run fmt`      | Format the task scripts and the ujust recipes                          |
 | `mise run clean`    | Remove `output/`                                                       |
