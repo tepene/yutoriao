@@ -8,6 +8,7 @@ step, so a change in one script does not rebuild the layers of the scripts befor
 | `00-image-info.sh`       | Write the YutoriAo identity into `os-release` and `image-info.json`                                                                                            |
 | `10-overlay.sh`          | Copy the Homebrew integration, `custom/` files, Brewfiles, ujust recipes, Flatpak preinstall files and `/etc/skel` files. Enable Homebrew and Podman services. |
 | `20-desktop.sh`          | Install niri, Noctalia, the Noctalia greeter and Ghostty. Enable their services.                                                                               |
+| `25-dev.sh`              | Install Docker CE and libvirt with QEMU for local VMs. Enable their sockets.                                                                                   |
 | `30-workarounds.sh`      | Link `/etc/greetd` and `/etc/niri` to the read-only defaults in `/usr`                                                                                         |
 | `40-signature-policy.sh` | Add the cosign public key and a signature policy, so that installed systems accept only signed YutoriAo images                                                 |
 | `90-cleanup.sh`          | Reset build-only dnf options, disable third-party repositories, check the enabled repositories, remove build leftovers                                         |

@@ -50,6 +50,11 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     /ctx/build/20-desktop.sh
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build/25-dev.sh
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/build/30-workarounds.sh
 

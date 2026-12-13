@@ -32,20 +32,24 @@ benchmark:
 # Configure docker and libvirt groups for development
 [group('System')]
 configure-dev-groups:
-    #!/usr/bin/pkexec bash
-    CURRENT_USER="{{ `id -un` }}"
-    echo "Adding $CURRENT_USER to docker and libvirt groups..."
+    #!/usr/bin/bash
+    set -euo pipefail
+    user="$(id -un)"
 
-    # Ensure groups exist in /etc/group
+    # systemd-sysusers creates the groups at boot (sysusers.d). Run it again in
+    # case the system did not boot since the update.
     for group in docker libvirt; do
-        if ! grep -q "^$group:" /etc/group; then
-            echo "Adding $group to /etc/group"
-            grep "^$group:" /usr/lib/group | tee -a /etc/group > /dev/null
+        if ! getent group "${group}" > /dev/null; then
+            sudo systemd-sysusers
+            break
         fi
-        usermod -aG $group $CURRENT_USER
     done
 
-    echo "Groups configured. Log out and back in for changes to take effect."
+    echo "Adding ${user} to the docker and libvirt groups..."
+    sudo usermod -aG docker,libvirt "${user}"
+    # A new login is not enough: apps like Ghostty run as systemd user services
+    # and keep the old groups until the user manager restarts.
+    echo "Done. Reboot for the change to take effect."
 
 # Example toggle command with user choice
 [group('System')]
