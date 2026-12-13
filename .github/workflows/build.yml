@@ -164,3 +164,13 @@ jobs:
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
         run: |
           cosign sign -y --key env://COSIGN_PRIVATE_KEY "${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+
+      # Installed systems check the signature with cosign.pub (40-signature-policy.sh).
+      # Check it here too, so that a broken signature fails the build.
+      - name: Verify signature
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          cosign verify --key cosign.pub "${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}" > /dev/null
+          echo "Signature verified for ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"

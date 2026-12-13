@@ -15,6 +15,7 @@ FROM ghcr.io/ublue-os/brew:latest@sha256:24e334c634da33caac0b4e740780477195a1ef2
 FROM scratch AS ctx
 COPY build /build
 COPY custom /custom
+COPY cosign.pub /cosign.pub
 COPY --from=brew /system_files /oci/brew
 
 # The Fedora major version is pinned on purpose. A Fedora upgrade is a deliberate change.
@@ -51,6 +52,9 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/build/30-workarounds.sh
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    /ctx/build/40-signature-policy.sh
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \

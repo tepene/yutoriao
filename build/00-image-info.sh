@@ -27,9 +27,8 @@ OS_RELEASE="/usr/lib/os-release"
 
 FEDORA_MAJOR_VERSION="$(rpm -E %fedora)"
 
-# The image is not verified against a signature policy yet.
-# TODO: Change to ostree-image-signed when policy.json contains the cosign key.
-IMAGE_REF="ostree-unverified-image:docker://ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}"
+# The image is verified with the cosign key (40-signature-policy.sh).
+IMAGE_REF="ostree-image-signed:docker://ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}"
 
 json_escape() {
   local value=$1
