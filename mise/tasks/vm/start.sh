@@ -23,8 +23,12 @@ err() {
 
 #######################################
 # Create the VM with bcvk. bcvk starts the VM after it creates it.
-# The kernel argument starts sshd for this VM only. bcvk needs SSH, but the
-# image keeps sshd disabled.
+# Kernel arguments, for this VM only:
+#   systemd.wants=sshd.service: bcvk needs SSH, but the image keeps sshd
+#     disabled.
+#   systemd.gpt_auto=0: the bcvk disk has no /boot partition, so systemd
+#     puts an automount on /boot. ostree cannot remount it, and updates and
+#     switches get lost at the reboot.
 # Globals:
 #   IMAGE, VM_NAME, VM_DISK_SIZE, VM_MEMORY, VM_CPUS
 #######################################
@@ -39,6 +43,7 @@ create_vm() {
     --cpus "${VM_CPUS}" \
     --graphical-console \
     --karg systemd.wants=sshd.service \
+    --karg systemd.gpt_auto=0 \
     "${IMAGE}"
 }
 
