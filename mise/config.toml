@@ -1,0 +1,28 @@
+# Development tools and tasks for YutoriAo.
+# The tasks are executable scripts in mise/tasks/. Run "mise tasks" to list them.
+
+[tools]
+# bcvk boots bootc images as VMs without root.
+# https://github.com/bootc-dev/bcvk
+"github:bootc-dev/bcvk" = "0.22.0"
+just = "1.59.0"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+
+[env]
+# Each value can be overridden from the environment, for example:
+#   VM_MEMORY=8G mise run vm:start
+IMAGE_NAME = "{{ get_env(name='IMAGE_NAME', default='yutoriao') }}"
+IMAGE_TAG = "{{ get_env(name='IMAGE_TAG', default='dev') }}"
+
+
+# The test VM runs in the libvirt session of the current user, without root.
+LIBVIRT_DEFAULT_URI = "qemu:///session"
+VM_NAME = "{{ get_env(name='VM_NAME', default='yutoriao-test') }}"
+VM_MEMORY = "{{ get_env(name='VM_MEMORY', default='6G') }}"
+VM_CPUS = "{{ get_env(name='VM_CPUS', default='2') }}"
+VM_DISK_SIZE = "{{ get_env(name='VM_DISK_SIZE', default='20G') }}"
+
+# Login for the greeter in the test VM. Use it only for local test VMs.
+VM_USER = "{{ get_env(name='VM_USER', default='test') }}"
+VM_PASSWORD = "{{ get_env(name='VM_PASSWORD', default='test') }}"

@@ -53,3 +53,33 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Containers   | Podman and distrobox                                                                                                            |
 
 Planned additions: Docker, and libvirt with QEMU.
+
+## Development
+
+The development tools and tasks are in [`mise/`](mise/). The test VM uses
+[bcvk](https://github.com/bootc-dev/bcvk) and runs in the libvirt session of your user. No step
+needs root.
+
+Requirements on the host: [mise](https://mise.jdx.dev/), podman, libvirt, virt-install and
+virt-manager.
+
+```bash
+mise trust && mise install   # once: install bcvk, shellcheck, shfmt and just
+mise run vm                  # build the image, start the test VM, remove old builds
+```
+
+| Task                | What it does                                                           |
+| ------------------- | ---------------------------------------------------------------------- |
+| `mise run build`    | Build the image `localhost/yutoriao:dev` with podman                   |
+| `mise run vm:start` | Create the test VM from the local image, with 3D graphics, and open it |
+| `mise run vm:view`  | Open the VM console in virt-manager                                    |
+| `mise run vm:ssh`   | Connect to the VM as root                                              |
+| `mise run vm:rm`    | Remove the VM and its disk                                             |
+| `mise run vm:prune` | Remove unused base disks and old image builds                          |
+| `mise run lint`     | Check the shell scripts and the ujust recipes                          |
+| `mise run fmt`      | Format the task scripts and the ujust recipes                          |
+| `mise run clean`    | Remove `output/`                                                       |
+
+Log in to the test VM as `test` with the password `test`. To change the VM settings, set the
+variables from [`mise/config.toml`](mise/config.toml), for example
+`VM_MEMORY=8G mise run vm:start`.

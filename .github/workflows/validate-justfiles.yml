@@ -6,7 +6,6 @@ on:
   pull_request:
     paths:
       - "custom/ujust/**"
-      - "Justfile"
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -23,11 +22,6 @@ jobs:
           echo "Validating justfiles in custom/ujust/ directory..."
 
           set -xeuo pipefail
-
-          # Validate root Justfile
-          echo "::group:: Validating Justfile"
-          just --unstable --fmt --check -f Justfile
-          echo "::endgroup::"
 
           # Validate custom ujust files
           find "custom/ujust" -iname '*.just' -print0 | \
