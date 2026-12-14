@@ -4,8 +4,9 @@
     "config:best-practices",
   ],
 
-  // Do not rebase when the default branch is updated
-  "rebaseWhen": "never",
+  // Renovate automerges only PRs that are up to date with main. Rebase the
+  // automerge PRs when main moves. Do not rebase the PRs that you merge.
+  "rebaseWhen": "automerging",
 
   // Open all pending PRs in one run. The workflow runs only every 6 hours.
   // At most 10 Renovate PRs are open at the same time (prConcurrentLimit).
@@ -23,21 +24,18 @@
     },
   ],
 
+  // The rules apply in this sequence. A later rule overrides an earlier rule.
+  // Weekly plan (UTC):
+  //   Monday:  GitHub Actions of the other workflows, and the mise tools.
+  //            These do not start an image build.
+  //   Tuesday: one PR for everything that changes the image. Its merge
+  //            starts the weekly image build (build.yml).
+  // Major updates come as separate PRs, and you merge them yourself.
+  // To get an update before its day, use its checkbox in the Dependency Dashboard.
   "packageRules": [
     {
       "automerge": true,
-      "matchUpdateTypes": ["pin", "pinDigest"]
-    },
-    {
-      // The merge is a push to main and starts the weekly image build (build.yml).
-      "description": "Auto-merge the weekly digest updates of the base images and trigger a build",
-      "automerge": true,
-      "matchManagers": ["dockerfile"],
-      "matchUpdateTypes": ["digest"],
-      "matchFileNames": ["Containerfile"],
-      "groupName": "base images",
-      "schedule": ["* 4-9 * * 2"],
-      "labels": ["renovate", "automerge"],
+      "matchUpdateTypes": ["pin", "pinDigest"],
     },
     {
       "description": "Enable GitHub Actions updates since they are now pinned with SHA",
@@ -47,11 +45,63 @@
       "matchFileNames": [".github/workflows/**.yaml", ".github/workflows/**.yml"],
     },
     {
+      // Most of these workflows have no check for their own changes. Without
+      // ignoreTests, Renovate waits for checks forever and does not merge.
+      "description": "One weekly PR for the GitHub Actions of the workflows other than build.yml",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest", "pin", "pinDigest", "minor", "patch"],
+      "groupName": "github actions",
+      "schedule": ["* 0-23 * * 1"],
+      "automerge": true,
+      "ignoreTests": true,
+    },
+    {
+      // The mise tools are for local development only. No CI job uses them.
+      "description": "One weekly PR for the mise tools",
+      "matchManagers": ["mise"],
+      "matchUpdateTypes": ["digest", "minor", "patch"],
+      "groupName": "mise tools",
+      "schedule": ["* 0-23 * * 1"],
+      "automerge": true,
+      "ignoreTests": true,
+    },
+    {
+      // Overrides the "github actions" group for build.yml. The PR build
+      // must pass before the merge.
+      "description": "One weekly PR for everything that changes the image",
+      "matchFileNames": ["Containerfile", ".github/workflows/build.yml"],
+      "matchUpdateTypes": ["digest", "pin", "pinDigest", "minor", "patch"],
+      "groupName": "weekly image update",
+      "schedule": ["* 4-9 * * 2"],
+      "automerge": true,
+      "ignoreTests": false,
+      "labels": ["renovate", "automerge"],
+    },
+    {
+      // The chunkah pin is also in mise/config.toml. Keep both in the same PR.
+      "description": "Update the chunkah pin in mise/config.toml with the image update",
+      "matchDepNames": ["quay.io/coreos/chunkah"],
+      "matchUpdateTypes": ["digest", "minor", "patch"],
+      "groupName": "weekly image update",
+      "schedule": ["* 4-9 * * 2"],
+      "automerge": true,
+      "ignoreTests": false,
+      "labels": ["renovate", "automerge"],
+    },
+    {
+      // For example a new Fedora version (base-main 46), checkout v7 or the
+      // runner ubuntu 26.04. Read the release notes before you merge.
+      "description": "Major updates: separate PRs, merged by hand",
+      "matchUpdateTypes": ["major"],
+      "schedule": ["* 0-23 * * 1"],
+      "automerge": false,
+    },
+    {
       // cosign-installer v4 installs cosign 3 with a new signature format.
       // Test it against policy.json (40-signature-policy.sh) before the update.
       "description": "Stay on cosign-installer v3 until cosign 3 signatures are tested",
       "matchDepNames": ["sigstore/cosign-installer"],
       "allowedVersions": "<4",
     },
-  ]
+  ],
 }

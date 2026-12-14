@@ -1,20 +1,27 @@
 name: Build container image
 on:
+  # Build only when the image can change: the files that the Containerfile
+  # uses, and this workflow. Updates of other workflows or of the mise tools
+  # do not start a build, and do not publish a new image version.
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - "**/*.md"
-      - "mise/**"
-      - ".editorconfig"
+    paths:
+      - "Containerfile"
+      - "build/**"
+      - "custom/**"
+      - "cosign.pub"
+      - ".github/workflows/build.yml"
   push:
     branches:
       - main
-    paths-ignore:
-      - "**/*.md"
-      - "mise/**"
-      - ".editorconfig"
-  # Renovate merges the base image updates once a week (renovate.json5).
+    paths:
+      - "Containerfile"
+      - "build/**"
+      - "custom/**"
+      - "cosign.pub"
+      - ".github/workflows/build.yml"
+  # Renovate merges the weekly image update on Tuesday (renovate.json5).
   # That merge is a push to main and starts the weekly build.
   workflow_dispatch:
 
@@ -29,7 +36,9 @@ env:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
-  cancel-in-progress: true
+  # Cancel only pull request builds. A cancelled build on main could stop
+  # after the push and before the signature, and systems refuse unsigned images.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build_push:
