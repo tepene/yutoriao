@@ -19,9 +19,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
-
       # The App token can change workflow files, and its pushes and PRs start
       # other workflows. The merge of the base image update starts build.yml.
       - name: Create the Renovate token
@@ -33,8 +30,10 @@ jobs:
 
       - name: Self-hosted Renovate
         uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
+        # Renovate reads .github/renovate.json5 from the repository itself.
+        # Do not also give it as configurationFile: then the config is read
+        # twice and the custom managers run twice.
         with:
-          configurationFile: .github/renovate.json5
           token: ${{ steps.app-token.outputs.token }}
         env:
           LOG_LEVEL: 'debug'

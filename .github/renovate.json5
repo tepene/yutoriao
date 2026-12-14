@@ -7,6 +7,10 @@
   // Do not rebase when the default branch is updated
   "rebaseWhen": "never",
 
+  // Open all pending PRs in one run. The workflow runs only every 6 hours.
+  // At most 10 Renovate PRs are open at the same time (prConcurrentLimit).
+  "prHourlyLimit": 0,
+
   "customManagers": [
     {
       "customType": "regex",
@@ -41,6 +45,13 @@
       "matchUpdateTypes": ["digest", "pinDigest", "pin", "major", "minor", "patch"],
       "matchDepTypes": ["action"],
       "matchFileNames": [".github/workflows/**.yaml", ".github/workflows/**.yml"],
+    },
+    {
+      // cosign-installer v4 installs cosign 3 with a new signature format.
+      // Test it against policy.json (40-signature-policy.sh) before the update.
+      "description": "Stay on cosign-installer v3 until cosign 3 signatures are tested",
+      "matchDepNames": ["sigstore/cosign-installer"],
+      "allowedVersions": "<4",
     },
   ]
 }
