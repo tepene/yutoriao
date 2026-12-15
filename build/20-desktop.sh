@@ -3,7 +3,8 @@
 ###############################################################################
 # Desktop
 ###############################################################################
-# niri, the Noctalia shell, the Noctalia greeter, Ghostty and their services.
+# niri, the Noctalia shell, the Noctalia greeter, Ghostty, Nautilus and their
+# services.
 # Weak dependencies are off for the whole build (see Containerfile).
 ###############################################################################
 
@@ -30,6 +31,22 @@ dnf5 install -y \
   xwayland-satellite \
   xdg-terminal-exec \
   btop
+
+# Nautilus is the file manager. xdg-desktop-portal-gnome also uses it for the
+# file chooser ("Open file" and "Save as" in Flatpak apps). Without Nautilus,
+# these dialogs do not work. https://niri-wm.github.io/niri/Important-Software.html
+# The weak dependencies of Nautilus are off, so install them here:
+#   glycin-thumbnailer: thumbnails for images
+#   gst-thumbnailers:   thumbnails for videos
+#   gvfs-fuse:          network shares as normal paths for terminal programs
+# gvfs-mtp (phones) and gvfs-smb (Windows and Samba shares) add more locations.
+dnf5 install -y \
+  nautilus \
+  glycin-thumbnailer \
+  gst-thumbnailers \
+  gvfs-fuse \
+  gvfs-mtp \
+  gvfs-smb
 
 copr_install_isolated "scottames/ghostty" ghostty
 

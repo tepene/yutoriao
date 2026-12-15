@@ -47,6 +47,7 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Base         | [Universal Blue `base-main`](https://github.com/ublue-os/main): Fedora atomic, codecs, firmware, Flathub, automatic updates     |
 | Desktop      | [niri](https://github.com/niri-wm/niri) (scrollable tiling) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell |
 | Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter)                                                |
+| Files        | Nautilus, also the file chooser in Flatpak apps                                                                                 |
 | Theme        | Colors from the wallpaper, applied to niri, Ghostty, GTK and btop                                                               |
 | Privacy      | The shell sends no HTTP requests (`offline_mode = true`)                                                                        |
 | Applications | Flatpak (Flathub) and Homebrew                                                                                                  |
