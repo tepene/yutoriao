@@ -14,7 +14,7 @@ set -euo pipefail
 main() {
   local -a task_scripts recipes
 
-  mapfile -t task_scripts < <(find mise/tasks -type f -name '*.sh' | sort)
+  mapfile -t task_scripts < <(find .mise/tasks -type f -name '*.sh' | sort)
   mapfile -t recipes < <(find custom/ujust -type f -name '*.just' | sort)
 
   shfmt --write "${task_scripts[@]}"

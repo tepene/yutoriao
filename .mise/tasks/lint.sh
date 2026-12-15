@@ -18,7 +18,7 @@ main() {
   local -a scripts task_scripts recipes
 
   mapfile -t scripts < <(find build -type f -name '*.sh' | sort)
-  mapfile -t task_scripts < <(find mise/tasks -type f -name '*.sh' | sort)
+  mapfile -t task_scripts < <(find .mise/tasks -type f -name '*.sh' | sort)
   mapfile -t recipes < <(find custom/ujust -type f -name '*.just' | sort)
 
   echo "==> shellcheck"

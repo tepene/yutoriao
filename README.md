@@ -56,7 +56,7 @@ Planned additions: Docker, and libvirt with QEMU.
 
 ## Development
 
-The development tools and tasks are in [`mise/`](mise/). The test VM uses
+The development tools and tasks are in [`.mise/`](.mise/). The test VM uses
 [bcvk](https://github.com/bootc-dev/bcvk) and runs in the libvirt session of your user. No step
 needs root.
 
@@ -82,5 +82,5 @@ mise run vm                  # build the image, start the test VM, remove old bu
 | `mise run clean`    | Remove `output/`                                                       |
 
 Log in to the test VM as `test` with the password `test`. To change the VM settings, set the
-variables from [`mise/config.toml`](mise/config.toml), for example
+variables from [`.mise/config.toml`](.mise/config.toml), for example
 `VM_MEMORY=8G mise run vm:start`.

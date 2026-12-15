@@ -1,5 +1,5 @@
 # Development tools and tasks for YutoriAo.
-# The tasks are executable scripts in mise/tasks/. Run "mise tasks" to list them.
+# The tasks are executable scripts in .mise/tasks/. Run "mise tasks" to list them.
 
 [tools]
 # bcvk boots bootc images as VMs without root.

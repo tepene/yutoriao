@@ -31,7 +31,7 @@ env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}" # do not edit
   DEFAULT_TAG: "stable"
   # chunkah splits the image into layers by package (Rechunk image step).
-  # Keep the same version as in mise/config.toml. Renovate updates both.
+  # Keep the same version as in .mise/config.toml. Renovate updates both.
   CHUNKAH_IMAGE: "quay.io/coreos/chunkah:v0.7.1@sha256:71e593421c5de7dcc7c8c5c50e98d3bac572055a76f399f61a491d123c20a523"
 
 concurrency:

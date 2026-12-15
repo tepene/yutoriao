@@ -8,7 +8,7 @@ trim_trailing_whitespace = true
 
 # Task scripts follow the Google Shell Style Guide. shfmt reads these values.
 # https://google.github.io/styleguide/shellguide.html
-[mise/tasks/**.sh]
+[.mise/tasks/**.sh]
 indent_style = space
 indent_size = 2
 switch_case_indent = true

@@ -3,7 +3,7 @@
 # context to the build. These patterns apply to the top level of the repository.
 cosign.key
 output
-mise
+.mise
 docs
 .*
 *.md
