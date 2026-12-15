@@ -85,3 +85,6 @@ mise run vm                  # build the image, start the test VM, remove old bu
 Log in to the test VM as `test` with the password `test`. To change the VM settings, set the
 variables from [`.mise/config.toml`](.mise/config.toml), for example
 `VM_MEMORY=8G mise run vm:start`.
+
+The test VM gets the keyboard layout and the locale of the host. To use a different layout, set
+`VM_XKB_LAYOUT`, for example `VM_XKB_LAYOUT=us mise run vm:start`.

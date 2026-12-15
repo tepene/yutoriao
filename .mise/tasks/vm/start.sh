@@ -93,6 +93,61 @@ wait_for_ssh() {
 }
 
 #######################################
+# Print a property of systemd-localed on the host, without the D-Bus type.
+# A list (the locale) comes out as words, divided by spaces.
+# Arguments:
+#   The property name, for example X11Layout.
+# Outputs:
+#   The value. Nothing if the value is empty.
+#######################################
+host_locale1() {
+  busctl get-property org.freedesktop.locale1 /org/freedesktop/locale1 \
+    org.freedesktop.locale1 "$1" \
+    | sed -E 's/^(s|as [0-9]+) ?//; s/"//g'
+}
+
+#######################################
+# Give the VM the keyboard layout and the locale of the host.
+# The VM gets the keys as positions (scancodes) and uses its own layout.
+# The niri config of the image has no xkb layout, so niri uses the layout
+# from systemd-localed. VM_XKB_LAYOUT, if set, replaces the host layout.
+# Globals:
+#   VM_NAME, VM_XKB_LAYOUT
+#######################################
+set_keyboard_and_locale() {
+  local remote_cmd keymap setting
+  local -a locale
+
+  if [[ -n "${VM_XKB_LAYOUT:-}" ]]; then
+    # Without --no-convert, localed also sets a matching console keymap.
+    printf -v remote_cmd 'localectl set-x11-keymap %q' "${VM_XKB_LAYOUT}"
+  else
+    keymap="$(host_locale1 VConsoleKeymap)"
+    printf -v remote_cmd \
+      'localectl set-x11-keymap --no-convert %q %q %q %q' \
+      "$(host_locale1 X11Layout)" "$(host_locale1 X11Model)" \
+      "$(host_locale1 X11Variant)" "$(host_locale1 X11Options)"
+    if [[ -n "${keymap}" ]]; then
+      printf -v remote_cmd '%s && localectl set-keymap --no-convert %q' \
+        "${remote_cmd}" "${keymap}"
+    fi
+  fi
+
+  # localed refuses a locale that the VM does not have. This is not an error
+  # for the test VM, so only show a warning and continue.
+  read -ra locale <<<"$(host_locale1 Locale)"
+  if ((${#locale[@]} > 0)); then
+    remote_cmd+=" && { localectl set-locale"
+    for setting in "${locale[@]}"; do
+      printf -v remote_cmd '%s %q' "${remote_cmd}" "${setting}"
+    done
+    remote_cmd+=" || echo 'Warning: the locale of the host is not set.' >&2; }"
+  fi
+
+  bcvk libvirt ssh "${VM_NAME}" "${remote_cmd}"
+}
+
+#######################################
 # Create the login user, then restart the greeter. The greeter reads the
 # user list when it starts, and the user does not exist at boot.
 # Globals:
@@ -124,6 +179,10 @@ main() {
 
   echo "==> Wait for SSH"
   wait_for_ssh
+
+  # Before create_user, because the greeter restart there uses the layout.
+  echo "==> Set the keyboard layout and the locale"
+  set_keyboard_and_locale
 
   echo "==> Create user ${VM_USER}"
   create_user
