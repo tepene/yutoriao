@@ -34,8 +34,9 @@ and modern container-native architecture of its foundation.
 ## Goal
 
 YutoriAo is a small, immutable workstation image for Intel and AMD systems with integrated
-graphics. It uses Universal Blue `base-main` for hardware support, codecs and automatic updates.
-It adds niri and Noctalia as a calm tiling desktop.
+graphics. It uses the Fedora Atomic Desktops base `base-atomic` and the shared files of
+[Project Bluefin](https://github.com/projectbluefin/common) for ujust, automatic updates and
+hardware support. It adds niri and Noctalia as a calm tiling desktop.
 
 Applications and developer tools come from Flatpak and Homebrew where possible. The image
 contains only what needs root: hardware support, the desktop, Docker and virtualization.
@@ -44,16 +45,18 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 
 | Area         | Content                                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Base         | [Universal Blue `base-main`](https://github.com/ublue-os/main): Fedora atomic, codecs, firmware, Flathub, automatic updates     |
+| Base         | Fedora Atomic `base-atomic` with [projectbluefin/common](https://github.com/projectbluefin/common): ujust, udev rules, Flathub  |
+| Updates      | [uupd](https://github.com/ublue-os/uupd): the image, Flatpaks and Homebrew                                                      |
+| Hardware     | Printing (CUPS), YubiKey and FIDO keys, Thunderbolt docks (bolt)                                                                |
+| Codecs       | Fedora (`ffmpeg-free`). Flatpak apps bring their own codecs.                                                                    |
 | Desktop      | [niri](https://github.com/niri-wm/niri) (scrollable tiling) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell |
 | Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter)                                                |
 | Files        | Nautilus, also the file chooser in Flatpak apps                                                                                 |
 | Theme        | Colors from the wallpaper, applied to niri, Ghostty, GTK and btop                                                               |
 | Privacy      | The shell sends no HTTP requests (`offline_mode = true`)                                                                        |
-| Applications | Flatpak (Flathub) and Homebrew                                                                                                  |
-| Containers   | Podman and distrobox                                                                                                            |
-
-Planned additions: Docker, and libvirt with QEMU.
+| Applications | Flatpak (Flathub) and Homebrew. Firefox is the Flatpak, not the RPM.                                                            |
+| Containers   | Podman, toolbox and Docker CE                                                                                                   |
+| VMs          | libvirt with QEMU                                                                                                               |
 
 ## Development
 

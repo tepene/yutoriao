@@ -7,6 +7,8 @@ step, so a change in one script does not rebuild the layers of the scripts befor
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `00-image-info.sh`       | Write the YutoriAo identity into `os-release` and `image-info.json`                                                                                            |
 | `10-overlay.sh`          | Copy the Homebrew integration, `custom/` files, Brewfiles, ujust recipes, Flatpak preinstall files and `/etc/skel` files. Enable Homebrew and Podman services. |
+| `15-common.sh`           | Copy the shared files of projectbluefin/common (ujust, uupd units, signature policy, udev rules). Remove the Bluefin-only files.                               |
+| `18-base.sh`             | Install the packages that base-main had (ujust tools, uupd, printing GUI, YubiKey tools, bolt). Remove the Firefox RPM. Add Flathub and the sudo path.         |
 | `20-desktop.sh`          | Install niri, Noctalia, the Noctalia greeter, Ghostty and Nautilus. Enable their services.                                                                     |
 | `25-dev.sh`              | Install Docker CE and libvirt with QEMU for local VMs. Enable their sockets.                                                                                   |
 | `30-workarounds.sh`      | Link `/etc/greetd` and `/etc/niri` to the read-only defaults in `/usr`                                                                                         |
@@ -21,4 +23,5 @@ step, so a change in one script does not rebuild the layers of the scripts befor
 - Weak dependencies are off for the whole build. Add a package explicitly if you need it.
 - Disable each third-party repository after its packages are installed. `90-cleanup.sh` stops
   the build if an unexpected repository stays enabled.
-- The build context is mounted at `/ctx`. The Homebrew integration files are at `/ctx/oci/brew`.
+- The build context is mounted at `/ctx`. The Homebrew integration files are at `/ctx/oci/brew`,
+  the common files at `/ctx/oci/common`.
