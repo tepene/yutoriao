@@ -1,14 +1,19 @@
 # ujust - User-facing Just Commands
 
-This directory contains Just recipe files that will be installed into your custom image and made available to end users via the `ujust` command.
+This directory contains Just recipe files that will be installed into your custom image and made
+available to end users via the `ujust` command.
 
 ## What is ujust?
 
-`ujust` is a command that allows users to run predefined tasks on their system. It's built on top of [just](https://github.com/casey/just), a command runner similar to `make` but designed for commands rather than builds.
+`ujust` is a command that allows users to run predefined tasks on their system. It's built on
+top of [just](https://github.com/casey/just), a command runner similar to `make` but designed
+for commands rather than builds.
 
 ## How It Works
 
-1. **During Build**: All `.just` files in this directory are consolidated and copied to `/usr/share/ublue-os/just/60-custom.just` in the image
+1. **During Build**: All `.just` files in this directory are consolidated and copied to
+   `/usr/share/ublue-os/just/60-custom.just` in the image. The `ujust` command and the common
+   recipes come from [projectbluefin/common](https://github.com/projectbluefin/common).
 2. **After Installation**: Users run `ujust` to see available commands
 3. **User Experience**: Simple command interface for system tasks
 
@@ -25,8 +30,10 @@ custom/ujust/
 
 **Example Files in this directory:**
 
-- [`custom-apps.just`](custom-apps.just) - Application installation commands (Brewfiles, Flatpaks, JetBrains Toolbox)
-- [`custom-system.just`](custom-system.just) - System configuration commands (benchmarks, dev groups, maintenance)
+- [`custom-apps.just`](custom-apps.just) - Application installation commands (Brewfiles,
+  Flatpaks)
+- [`custom-system.just`](custom-system.just) - System configuration commands (dev groups,
+  maintenance)
 
 ## Example Commands
 
@@ -45,9 +52,8 @@ run-maintenance:
 # Configure system setting
 configure-thing:
     #!/usr/bin/bash
-    source /usr/lib/ujust/ujust.sh
     echo "Configure thing?"
-    OPTION=$(Choose "Enable" "Disable")
+    OPTION=$(gum choose "Enable" "Disable")
     if [[ "${OPTION,,}" =~ ^enable ]]; then
         echo "Enabling..."
         # your enable logic
@@ -63,7 +69,7 @@ configure-thing:
 # Groups organize commands in ujust help
 [group('Apps')]
 install-brewfile:
-    brew bundle --file /usr/share/ublue-os/homebrew/development.Brewfile
+    brew bundle --file /usr/share/ublue-os/homebrew/fonts.Brewfile
 ```
 
 ## Best Practices
@@ -100,13 +106,12 @@ install-something:
 
 ### User Prompts
 
-Use `gum` for interactive prompts (included in Universal Blue images):
+Use `gum` for interactive prompts (included in the image):
 
 ```just
 interactive-command:
     #!/usr/bin/bash
-    source /usr/lib/ujust/ujust.sh  # Provides Choose() and other helpers
-    OPTION=$(Choose "Option 1" "Option 2" "Cancel")
+    OPTION=$(gum choose "Option 1" "Option 2" "Cancel")
     echo "You chose: $OPTION"
 ```
 
@@ -116,8 +121,8 @@ interactive-command:
 
 ```just
 [group('Apps')]
-install-dev-tools:
-    brew bundle --file /usr/share/ublue-os/homebrew/development.Brewfile
+install-fonts:
+    brew bundle --file /usr/share/ublue-os/homebrew/fonts.Brewfile
 ```
 
 **See examples in [`custom-apps.just`](custom-apps.just)** for Brewfile shortcuts.
@@ -158,7 +163,8 @@ clean-containers:
 
 ## Important: Package Installation
 
-**Do not install packages via dnf5/rpm in ujust commands.** Bootc images are immutable and package installation should happen at build time in the [build scripts](../../build/README.md).
+**Do not install packages via dnf5/rpm in ujust commands.** Bootc images are immutable and
+package installation should happen at build time in the [build scripts](../../build/README.md).
 
 For runtime package installation, use:
 
@@ -176,11 +182,10 @@ install-fonts:
 
 ## Available Helpers
 
-Universal Blue images include helpers in `/usr/lib/ujust/ujust.sh`:
+The image has no `/usr/lib/ujust/ujust.sh`. Use `gum` directly:
 
-- `Choose()` - Present multiple choice menu
-- `Confirm()` - Yes/no prompt
-- Color variables: `${bold}`, `${normal}`, etc.
+- `gum choose` - Present a multiple choice menu
+- `gum confirm` - Yes/no prompt
 
 ## Testing Your Commands
 
@@ -210,7 +215,8 @@ just --justfile custom/ujust/custom-apps.just install-something
 - `custom-media.just` - Media editing workflows
 - `custom-dev.just` - Development environment setups
 
-All `.just` files in this directory are automatically included. See [`build/10-overlay.sh`](../../build/10-overlay.sh) for the consolidation logic.
+All `.just` files in this directory are automatically included. See
+[`build/10-overlay.sh`](../../build/10-overlay.sh) for the consolidation logic.
 
 ## Groups for Organization
 
