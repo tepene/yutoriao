@@ -5,7 +5,7 @@
 ###############################################################################
 # Write the YutoriAo identity into /usr/share/ublue-os/image-info.json and
 # /usr/lib/os-release. Without this step, tools report the base image
-# (base-main) instead of YutoriAo.
+# (base-atomic) instead of YutoriAo.
 # Adapted from https://github.com/projectbluefin/finpilot (build/00-image-info.sh)
 ###############################################################################
 

@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+
+###############################################################################
+# Common
+###############################################################################
+# Copy the shared files of Project Bluefin and Aurora into the image:
+# https://github.com/projectbluefin/common (system_files/shared)
+# Adapted from https://github.com/projectbluefin/finpilot (build/10-overlay.sh)
+#
+# These files replace parts of Universal Blue base-main: ujust and its recipes,
+# the uupd units and config, the container signature policy, udev rules (for
+# example FIDO and YubiKey keys) and the first-boot setup services.
+#
+# Some files are for Bluefin only, or add services that YutoriAo does not want.
+# This script removes them. rm runs without -f, so the build stops if one of
+# these files moves upstream. Then update the list.
+###############################################################################
+
+set -euo pipefail
+
+COMMON="/ctx/oci/common"
+
+echo "::group:: Overlay the common files"
+rsync -rlK "${COMMON}/" /
+echo "::endgroup::"
+
+echo "::group:: Remove the files that YutoriAo does not use"
+
+# Flatpark: an extra Flatpak remote and its filter. YutoriAo uses only Flathub.
+rm -v \
+  /usr/share/flatpak/flatpark.filter \
+  /usr/share/flatpak/remotes.d/flatpark.flatpakrepo \
+  /usr/lib/systemd/system/flatpark-filter-copy.path \
+  /usr/lib/systemd/system/flatpark-filter-copy.service
+sed -i '/flatpark-filter-copy/d' \
+  /usr/lib/systemd/system-preset/02-flatpak-appstream-refresh.preset
+
+# countme: a daily count of Bluefin systems. It sends nothing for other images,
+# but YutoriAo does not ship it.
+rm -v \
+  /usr/libexec/projectbluefin-countme \
+  /usr/lib/systemd/system/projectbluefin-countme.service \
+  /usr/lib/systemd/system/projectbluefin-countme.timer \
+  /usr/lib/systemd/system/timers.target.wants/projectbluefin-countme.timer \
+  /usr/lib/systemd/system-preset/03-projectbluefin-countme.preset
+
+# ChairLift and Bluefin Report: GUI apps of Bluefin.
+rm -v \
+  /usr/bin/chairlift-helper \
+  /usr/share/applications/io.projectbluefin.chairlift.desktop \
+  /usr/share/applications/io.projectbluefin.Report.desktop \
+  /usr/share/icons/hicolor/scalable/apps/io.projectbluefin.chairlift.svg \
+  /usr/share/icons/hicolor/scalable/apps/io.projectbluefin.Report.svg \
+  /usr/share/icons/hicolor/symbolic/apps/io.projectbluefin.chairlift-symbolic.svg \
+  /usr/share/icons/hicolor/symbolic/apps/io.projectbluefin.Report-symbolic.svg \
+  /usr/share/polkit-1/actions/io.projectbluefin.chairlift.bootc.policy \
+  /usr/share/polkit-1/actions/io.projectbluefin.chairlift.ublue.policy \
+  /usr/share/glib-2.0/schemas/io.projectbluefin.chairlift.livery.gschema.xml \
+  /usr/share/glib-2.0/schemas/io.projectbluefin.chairlift.updates.gschema.xml \
+  /usr/share/glib-2.0/schemas/io.projectbluefin.chairlift.firstrun.gschema.xml \
+  /usr/share/glib-2.0/schemas/io.projectbluefin.chairlift.printers.gschema.xml \
+  /usr/share/ublue-os/homebrew/preinstall.d/chairlift.Brewfile \
+  /usr/share/ublue-os/homebrew/preinstall.d/bluefin-report.Brewfile
+rm -rv /usr/share/chairlift
+
+# The CLI tools of Bluefin. brew-preinstall.service installs this file for each
+# user. YutoriAo installs its own default.Brewfile instead (10-overlay.sh).
+rm -v /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile
+
+# uwelcome: a banner in each new terminal.
+rm -v \
+  /usr/bin/uwelcome \
+  /etc/profile.d/uwelcome.sh
+rm -rv /etc/uwelcome
+
+# Documentation for AI agents and the Goose config of Bluefin.
+rm -rv \
+  /usr/share/ublue-os/agent \
+  /usr/share/ublue-os/goose
+
+# YutoriAo has its own Ghostty config (10-overlay.sh copies it to /etc/skel).
+rm -v /etc/skel/.config/ghostty/config.ghostty
+
+echo "::endgroup::"
+
+echo "::group:: Compile the GSettings schemas"
+glib-compile-schemas /usr/share/glib-2.0/schemas
+echo "::endgroup::"
+
+echo "::group:: Enable the common services"
+systemctl enable flatpak-preinstall.service
+systemctl enable flatpak-appstream-refresh.timer
+systemctl enable ublue-system-setup.service
+systemctl --global enable ublue-user-setup.service
+systemctl --global enable brew-preinstall.service
+echo "::endgroup::"

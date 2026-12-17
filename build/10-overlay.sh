@@ -15,7 +15,7 @@ shopt -s nullglob
 
 echo "::group:: Overlay Homebrew integration"
 # brew-setup.service installs Homebrew to /home/linuxbrew on the first boot.
-# base-main already adds the Homebrew path to the sudo secure_path.
+# 18-base.sh adds the Homebrew path to the sudo secure_path.
 rsync -rlK /ctx/oci/brew/ /
 echo "::endgroup::"
 
@@ -24,8 +24,15 @@ rsync -rlK /ctx/custom/usr/ /usr/
 echo "::endgroup::"
 
 echo "::group:: Copy Brewfiles, ujust recipes and Flatpak preinstall files"
-mkdir -p /usr/share/ublue-os/homebrew/
-cp /ctx/custom/brew/*.Brewfile /usr/share/ublue-os/homebrew/
+# default.Brewfile goes to preinstall.d. brew-preinstall.service (from common,
+# see 15-common.sh) installs it for each user after the login.
+# The other Brewfiles are opt-in, for example "ujust install-fonts".
+mkdir -p /usr/share/ublue-os/homebrew/preinstall.d/
+cp /ctx/custom/brew/default.Brewfile /usr/share/ublue-os/homebrew/preinstall.d/
+for brewfile in /ctx/custom/brew/*.Brewfile; do
+  [[ "${brewfile##*/}" == default.Brewfile ]] && continue
+  cp "${brewfile}" /usr/share/ublue-os/homebrew/
+done
 
 # Merge the recipes in a fixed order. The file is written new on each build.
 mkdir -p /usr/share/ublue-os/just/

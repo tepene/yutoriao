@@ -1,14 +1,18 @@
 ###############################################################################
 # YutoriAo
 ###############################################################################
-# A small, immutable workstation image: Universal Blue base-main, niri and
+# A small, immutable workstation image: Fedora base-atomic, niri and
 # Noctalia. Renovate keeps the image digests below up to date.
 #
 # Build stages:
-#   1. brew - Homebrew integration files from Universal Blue
-#   2. ctx  - Build scripts and custom files, mounted during the build
-#   3. main - base-main with one RUN for each build script
+#   1. common - Shared files of Project Bluefin and Aurora (ujust, uupd units,
+#               signature policy, udev rules). 15-common.sh copies them.
+#   2. brew   - Homebrew integration files from Universal Blue
+#   3. ctx    - Build scripts and custom files, mounted during the build
+#   4. main   - base-atomic with one RUN for each build script
 ###############################################################################
+
+FROM ghcr.io/projectbluefin/common:latest@sha256:a97b99ea0bec0167824c07e97e4de25028a265a38c658e4cc4885bdc6537ba80 AS common
 
 FROM ghcr.io/ublue-os/brew:latest@sha256:76e03a8e391b7a333fa9a857ba930e9b8d95c674418db3d09888ce972382db88 AS brew
 
@@ -17,15 +21,19 @@ COPY build /build
 COPY custom /custom
 COPY cosign.pub /cosign.pub
 COPY --from=brew /system_files /oci/brew
+# Only the shared part. system_files/bluefin has the GNOME settings of Bluefin.
+COPY --from=common /system_files/shared /oci/common
 
 # The Fedora major version is pinned on purpose. A Fedora upgrade is a deliberate change.
-FROM ghcr.io/ublue-os/base-main:45@sha256:e7b80277353fe74b101d8adc8d6ef273494081f544f60c4828b71829f3448d7e
+# base-atomic is the Fedora Atomic Desktops base without a desktop environment.
+# Universal Blue base-main was built on it. base-main is retired since 2026-12-15.
+FROM quay.io/fedora-ostree-desktops/base-atomic:45@sha256:528ce5337ed1bf004170ac3cb36ef3391a090a4db18c4e572233470885b45702
 
 # Image identity. The defaults let local builds work without build arguments.
 ARG IMAGE_NAME="yutoriao"
 ARG IMAGE_VENDOR="tepene"
 ARG UBLUE_IMAGE_TAG="stable"
-ARG BASE_IMAGE_NAME="base-main"
+ARG BASE_IMAGE_NAME="base-atomic"
 ARG VERSION=""
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
@@ -43,6 +51,15 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/build/10-overlay.sh
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build/15-common.sh
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build/18-base.sh
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache/libdnf5 \
@@ -68,7 +85,7 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
 # OCI labels. They come late, so that a label change does not rebuild the layers above.
 ARG IMAGE_DESC="A small, immutable workstation image with niri and Noctalia."
 ARG IMAGE_CREATED=""
-ARG IMAGE_KEYWORDS="yutoriao,niri,noctalia,bootc,ublue,universal-blue"
+ARG IMAGE_KEYWORDS="yutoriao,niri,noctalia,bootc,fedora,atomic"
 ARG IMAGE_REF="main"
 ARG SHA_HEAD_SHORT=""
 

@@ -89,7 +89,7 @@
       "labels": ["renovate", "automerge"],
     },
     {
-      // For example a new Fedora version (base-main 46), checkout v7 or the
+      // For example a new Fedora version (base-atomic 46), checkout v7 or the
       // runner ubuntu 26.04. Read the release notes before you merge.
       "description": "Major updates: separate PRs, merged by hand",
       "matchUpdateTypes": ["major"],

@@ -7,10 +7,8 @@
 # that no unexpected repository stays enabled, and remove build leftovers.
 # Adapted from https://github.com/projectbluefin/finpilot (build/90-cleanup.sh)
 #
-# Not taken from finpilot, because base-main needs them:
-#   - flatpak-add-fedora-repos.service stays enabled. In base-main, this
-#     service adds the Flathub remote.
-#   - rpm-ostreed-automatic.timer stays enabled. It gives automatic updates.
+# 18-base.sh disables flatpak-add-fedora-repos.service and
+# rpm-ostreed-automatic.timer. uupd gives the automatic updates.
 ###############################################################################
 
 set -euo pipefail
@@ -19,13 +17,11 @@ shopt -s nullglob
 REPOS_DIR="/etc/yum.repos.d"
 
 # Repositories that may stay enabled in the final image.
-# fedora-multimedia: base-main enables it on purpose for codecs and Mesa.
 ALLOWED_REPOS=(
   fedora
   updates
   updates-archive
   fedora-cisco-openh264
-  fedora-multimedia
 )
 
 echo "::group:: Reset build-only dnf options"

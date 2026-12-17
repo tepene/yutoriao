@@ -8,7 +8,8 @@
 # a policy entry, so that "bootc switch --enforce-container-sigpolicy" and the
 # updates accept only signed YutoriAo images.
 #
-# The base-main entries in policy.json (ghcr.io/ublue-os) stay unchanged.
+# policy.json comes from projectbluefin/common (15-common.sh). Its entries for
+# ghcr.io/ublue-os and the toolbx images stay unchanged.
 ###############################################################################
 
 set -euo pipefail
@@ -27,7 +28,7 @@ echo "::endgroup::"
 
 echo "::group:: Add ${IMAGE_REPO} to ${POLICY}"
 if [[ ! -f "${POLICY}" ]]; then
-  echo "::error::${POLICY} not found. base-main should provide it." >&2
+  echo "::error::${POLICY} not found. 15-common.sh should copy it from common." >&2
   exit 1
 fi
 

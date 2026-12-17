@@ -83,9 +83,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          fedora_version="$(sed -n 's|^FROM ghcr\.io/ublue-os/base-main:\([0-9]\+\).*|\1|p' Containerfile)"
+          fedora_version="$(sed -n 's|^FROM quay\.io/fedora-ostree-desktops/base-atomic:\([0-9]\+\).*|\1|p' Containerfile)"
           if [[ -z "${fedora_version}" ]]; then
-            echo "::error::No Fedora version found in the base-main FROM line of the Containerfile"
+            echo "::error::No Fedora version found in the base-atomic FROM line of the Containerfile"
             exit 1
           fi
 
