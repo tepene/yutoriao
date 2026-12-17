@@ -1,77 +1,55 @@
 # Homebrew Integration
 
-This directory contains Brewfile declarations that will be copied into your custom image at `/usr/share/ublue-os/homebrew/`.
-
-## What are Brewfiles?
-
-Brewfiles are Homebrew's way of declaring packages in a declarative format. They allow you to specify which packages, taps, and casks you want installed.
+This directory contains the Brewfiles of YutoriAo. Homebrew installs command-line tools for each
+user, without changes to the image.
 
 ## How It Works
 
-1. **During Build**: Files in this directory are copied to `/usr/share/ublue-os/homebrew/` in the image
-2. **After Installation**: Users install packages by running `brew bundle` commands
-3. **User Experience**: Declarative package management via Homebrew
+| File                                   | In the image                                                 | Installed                                                                 |
+| -------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| [`default.Brewfile`](default.Brewfile) | `/usr/share/ublue-os/homebrew/preinstall.d/default.Brewfile` | Automatically for each user after the login, by `brew-preinstall.service` |
+| [`fonts.Brewfile`](fonts.Brewfile)     | `/usr/share/ublue-os/homebrew/fonts.Brewfile`                | Only on request: `ujust install-fonts`                                    |
 
-## Usage
+`brew-preinstall.service` comes from
+[projectbluefin/common](https://github.com/projectbluefin/common). It runs when Homebrew is
+ready. On the first boot, `brew-setup.service` installs Homebrew first, so the tools can arrive
+on the second login.
 
-### Adding Brewfiles to Your Image
+The image does not ship the `system-cli.Brewfile` of common (see `build/15-common.sh`).
 
-1. Create `.Brewfile` files in this directory
-2. Add your desired packages using Brewfile syntax
-3. Build your image - the Brewfiles will be copied to `/usr/share/ublue-os/homebrew/`
+Personal tools come from the dotfiles of each user.
 
-**Example Files in this directory:**
+## ujust Commands
 
-- [`default.Brewfile`](default.Brewfile) - Essential command-line tools
-- [`development.Brewfile`](development.Brewfile) - Development tools and languages
-- [`fonts.Brewfile`](fonts.Brewfile) - Programming fonts
-
-### Installing Packages from Brewfiles
-
-After booting into your custom image, install packages with:
+The commands are in [`custom/ujust/custom-apps.just`](../ujust/custom-apps.just):
 
 ```bash
-brew bundle --file /usr/share/ublue-os/homebrew/default.Brewfile
+ujust install-default-apps   # install default.Brewfile again
+ujust install-fonts          # install fonts.Brewfile
+ujust install-all-brew       # both
 ```
 
-Or use the convenient ujust commands defined in [`custom/ujust/custom-apps.just`](../ujust/custom-apps.just):
+## Add a Brewfile
 
-```bash
-ujust install-default-apps
-ujust install-dev-tools
-ujust install-fonts
-```
+1. Create a `.Brewfile` in this directory. `10-overlay.sh` copies it to
+   `/usr/share/ublue-os/homebrew/`.
+2. Add a ujust command for it in [`custom/ujust/custom-apps.just`](../ujust/custom-apps.just).
+3. The workflow `validate-brewfiles.yml` checks each Brewfile in a pull request.
 
 ## File Format
 
-Brewfiles use Ruby syntax:
-
 ```ruby
 # Add a tap (third-party repository)
-tap "homebrew/cask"
+tap "user/repo"
 
 # Install a formula (CLI tool)
-brew "bat"
-brew "eza"
 brew "ripgrep"
 
-# Install a cask (GUI application, macOS only)
-cask "visual-studio-code"
+# Install a cask. On Linux, casks work for fonts and some apps.
+cask "font-jetbrains-mono-nerd-font"
 ```
-
-## Customization
-
-Edit the existing Brewfiles or create new ones:
-
-- **[`default.Brewfile`](default.Brewfile)** - Modify for your essential tools
-- **[`development.Brewfile`](development.Brewfile)** - Add your dev stack
-- **[`fonts.Brewfile`](fonts.Brewfile)** - Add preferred fonts
-- **Create new files** - `gaming.Brewfile`, `media.Brewfile`, etc.
-
-When you add new Brewfiles, create corresponding ujust commands in [`custom/ujust/custom-apps.just`](../ujust/custom-apps.just) for easy installation.
 
 ## Resources
 
 - [Homebrew Documentation](https://docs.brew.sh/)
-- [Brewfile Documentation](https://github.com/Homebrew/homebrew-bundle)
-- [Bluefin Homebrew Guide](https://docs.projectbluefin.io/administration#homebrew)
+- [Brewfile Documentation](https://docs.brew.sh/Brew-Bundle-and-Brewfile)

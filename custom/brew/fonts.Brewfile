@@ -1,13 +1,6 @@
-# Brewfile for fonts
-# Nerd Fonts with icons and glyphs for terminals and editors
-
-# Popular coding fonts
-cask "font-fira-code-nerd-font"
+# Brewfile for fonts (opt-in: ujust install-fonts)
+#
+# The desktop does not need Nerd Fonts. Ghostty has JetBrains Mono and the
+# Nerd Font symbols built in, and Noctalia uses JetBrains Mono from the image.
+# This font is for other apps, for example editors and other terminals.
 cask "font-jetbrains-mono-nerd-font"
-cask "font-meslo-lg-nerd-font"
-cask "font-hack-nerd-font"
-
-# Additional font options (uncomment to install)
-# cask "font-ubuntu-nerd-font"
-# cask "font-source-code-pro"
-# cask "font-cascadia-code-nerd-font"
