@@ -256,8 +256,10 @@ binds {
     // a matching layout switch hotkey configured in xkb options above.
     // Having both at once on the same hotkey will break the switching,
     // since it will switch twice upon pressing the hotkey (once by xkb, once by niri).
-    // Mod+Space       { switch-layout "next"; }
-    // Mod+Shift+Space { switch-layout "prev"; }
+    // Mod+Space opens the Noctalia launcher, so the layout switch is on
+    // Mod+Shift+Space. With two layouts, "next" toggles between them.
+    // The Noctalia bar shows the active layout (keyboard_layout widget).
+    Mod+Shift+Space hotkey-overlay-title="Switch Keyboard Layout" { switch-layout "next"; }
 
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }

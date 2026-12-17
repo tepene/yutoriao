@@ -43,7 +43,7 @@ font_weight          = 500
 
 start  = ["launcher", "workspaces"]
 center = ["clock", "privacy", "caffeine", "notifications"]
-end    = ["tray", "bluetooth", "network", "volume", "sysmon", "battery", "control-center"]
+end    = ["tray", "keyboard_layout", "bluetooth", "network", "volume", "sysmon", "battery", "control-center"]
 
 # ── Left ─────────────────────────────────────────────────────────────────────
 
@@ -87,6 +87,25 @@ hide_when_no_unread = true
 # Tray icons stay in a drawer until you open it.
 [widget.tray]
 drawer = true
+
+# Active keyboard layout as a short code, left of the status icons, as in GNOME.
+# Hidden on systems with only one layout. A click switches to the next layout,
+# the same as Mod+Shift+Space. The Noctalia docs do not confirm the built-in
+# click for niri, so the action calls niri directly.
+[widget.keyboard_layout]
+display                 = "short"
+hide_when_single_layout = true
+
+[widget.keyboard_layout.actions]
+left = "exec niri msg action switch-layout next"
+
+# Labels for the layouts, by the exact name that niri reports (niri msg keyboard-layouts).
+# Without them, the short code comes from the language: "German (Switzerland)" shows
+# "DE" and "EurKEY (US)" shows "US". The labels also apply to the layout OSD and the
+# lock screen. Layouts that are not in this list keep the normal short code.
+[shell.keyboard_layout.custom_labels]
+"German (Switzerland)" = "CH"
+"EurKEY (US)"          = "EU"
 
 # Each status icon opens only its own tab, under the icon.
 [widget.bluetooth]
