@@ -33,6 +33,8 @@ echo "::group:: Install base packages"
 # system-config-printer: a GUI to add printers. CUPS and the drivers are in base-atomic.
 # yubikey-manager (ykman), pam-u2f and pamu2fcfg: manage YubiKeys, and use
 #   FIDO keys for sudo and system prompts. libfido2 and pcsc-lite are in base-atomic.
+# fido2-tools (fido2-token): show and change the settings of FIDO2 keys from
+#   all vendors, for example alwaysUv. ykman works only with YubiKeys.
 # fprintd and fprintd-pam: the fingerprint reader for the lock screen, sudo and
 #   system prompts
 # bolt: authorize Thunderbolt and USB4 docks
@@ -43,6 +45,7 @@ dnf5 install -y \
   jq \
   system-config-printer \
   yubikey-manager \
+  fido2-tools \
   pam-u2f \
   pamu2fcfg \
   fprintd \
