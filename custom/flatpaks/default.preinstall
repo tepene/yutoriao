@@ -43,6 +43,10 @@ Branch=stable
 [Flatpak Preinstall org.gnome.Firmware]
 Branch=stable
 
+# Passwords and Keys (Seahorse): see and change the login keyring
+[Flatpak Preinstall org.gnome.seahorse.Application]
+Branch=stable
+
 # Flatseal: change the permissions of Flatpak apps
 [Flatpak Preinstall com.github.tchx84.Flatseal]
 Branch=stable

@@ -27,6 +27,7 @@ dnf5 install -y \
   jetbrains-mono-fonts-all \
   adw-gtk3-theme \
   gnome-keyring \
+  gnome-keyring-pam \
   xdg-desktop-portal-gnome \
   xwayland-satellite \
   xdg-terminal-exec \
@@ -85,5 +86,13 @@ systemctl enable yutoriao-flatpak-gtk-theme.service
 systemctl enable tuned.service
 systemctl enable tuned-ppd.service
 systemctl --global enable app-com.mitchellh.ghostty.service
+# The login keyring unlocks with the login password:
+#   - The PAM file of greetd (/usr/lib/pam.d/greetd) gives the password to
+#     pam_gnome_keyring.so, from gnome-keyring-pam. On Fedora Workstation, GDM
+#     pulls in that package. The PAM file skips a missing module without an error.
+#   - The module sends the password to the daemon over the control socket.
+#     Without the socket, the daemon starts later without the password and
+#     makes a keyring with a separate password.
+systemctl --global enable gnome-keyring-daemon.socket
 
 echo "::endgroup::"
