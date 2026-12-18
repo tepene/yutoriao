@@ -64,7 +64,8 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 
 The fingerprint reader and FIDO2 keys (for example a YubiKey) work for `sudo`, `su` and the system
 prompts. The lock screen uses the fingerprint, but not FIDO2 keys. The greeter after boot asks
-only for the password, because the password also unlocks the keyring. The password always works.
+for the password. Only the password can unlock the keyring: after a fingerprint or FIDO2 login,
+apps would ask for the keyring password later. The password always works.
 
 | Command                    | What it does                                                     |
 | -------------------------- | ---------------------------------------------------------------- |
@@ -101,8 +102,9 @@ asks for the disk, the encryption, the user, the keyboard and the time zone on i
 
 - Automatic partitioning makes EFI, `/boot` and an XFS root. Select **Custom** for a different
   layout.
-- Select **Encrypt my data** for LUKS2. After the install, add TPM2, FIDO2 keys and a recovery key
-  with the commands in [Disk Unlock](#disk-unlock).
+- Select **Encrypt my data** for LUKS2. Encryption cannot be added later without a reinstall,
+  because XFS cannot shrink to make space for the LUKS2 header. After the install, add TPM2,
+  FIDO2 keys and a recovery key with the commands in [Disk Unlock](#disk-unlock).
 - Each update after the install checks the cosign signature of the image.
 
 | Task                 | What it does                                                              |
