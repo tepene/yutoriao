@@ -92,6 +92,28 @@ boot. The disk password always stays.
 If both TPM2 and a FIDO2 key are enrolled, TPM2 comes first. The TPM refuses the key when the
 Secure Boot state changes (PCR 7). Then type the password, and run `ujust toggle-tpm2` again.
 
+## Installation
+
+The installer ISO is the Fedora netinstall ISO with a small kickstart
+([`iso/yutoriao.ks`](iso/yutoriao.ks)). Anaconda, the Fedora installer, downloads
+`ghcr.io/tepene/yutoriao:stable` during the install, so the ISO does not go out of date. Anaconda
+asks for the disk, the encryption, the user, the keyboard and the time zone on its usual screens.
+
+- Automatic partitioning makes EFI, `/boot` and an XFS root. Select **Custom** for a different
+  layout.
+- Select **Encrypt my data** for LUKS2. After the install, add TPM2, FIDO2 keys and a recovery key
+  with the commands in [Disk Unlock](#disk-unlock).
+- Each update after the install checks the cosign signature of the image.
+
+| Task                 | What it does                                                              |
+| -------------------- | ------------------------------------------------------------------------- |
+| `mise run iso:build` | Build `output/iso/yutoriao-installer.iso`                                 |
+| `mise run iso:vm`    | Start an install VM (UEFI, Secure Boot, TPM 2.0) with the ISO and open it |
+| `mise run iso:rm`    | Remove the install VM and its disk                                        |
+
+The ISO installs the image from the registry, not your local build. To install a different tag,
+set `ISO_IMAGE`, for example `ISO_IMAGE=ghcr.io/tepene/yutoriao:45.20261213 mise run iso:build`.
+
 ## Development
 
 The development tools and tasks are in [`.mise/`](.mise/). The test VM uses

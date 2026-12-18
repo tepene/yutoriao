@@ -32,3 +32,16 @@ VM_XKB_LAYOUT = "{{ get_env(name='VM_XKB_LAYOUT', default='') }}"
 # Login for the greeter in the test VM. Use it only for local test VMs.
 VM_USER = "{{ get_env(name='VM_USER', default='test') }}"
 VM_PASSWORD = "{{ get_env(name='VM_PASSWORD', default='test') }}"
+
+# The installer ISO (mise run iso:build) and its install VM (mise run iso:vm).
+# The ISO installs ISO_IMAGE from the registry, not the local build.
+ISO_IMAGE = "{{ get_env(name='ISO_IMAGE', default='ghcr.io/tepene/yutoriao:stable') }}"
+# Change the three values together, from the CHECKSUM file of the release:
+# https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/iso/
+FEDORA_NETINST_ISO = "Fedora-Everything-netinst-x86_64-45-1.4.iso"
+FEDORA_NETINST_URL = "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/iso/Fedora-Everything-netinst-x86_64-45-1.4.iso"
+FEDORA_NETINST_SHA256 = "42abc36792f91575b2f541db19110cc661864819031e57cd5f5c9ec764ebbddf"
+ISO_VM_NAME = "{{ get_env(name='ISO_VM_NAME', default='yutoriao-install') }}"
+# Anaconda and most installers warn below 50 GiB. The qcow2 file grows only
+# with the data.
+ISO_VM_DISK_GIB = "{{ get_env(name='ISO_VM_DISK_GIB', default='64') }}"
