@@ -15,7 +15,7 @@ user, without changes to the image.
 ready. On the first boot, `brew-setup.service` installs Homebrew first, so the tools can arrive
 on the second login.
 
-The image does not ship the `system-cli.Brewfile` of common (see `build/15-common.sh`).
+The image does not ship the `system-cli.Brewfile` of common (see `build/05-common.sh`).
 
 Personal tools come from the dotfiles of each user.
 

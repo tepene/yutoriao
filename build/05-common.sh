@@ -14,6 +14,9 @@
 # Some files are for Bluefin only, or add services that YutoriAo does not want.
 # This script removes them. rm runs without -f, so the build stops if one of
 # these files moves upstream. Then update the list.
+#
+# This script runs before 10-overlay.sh. Thus the YutoriAo files replace the
+# common files that have the same path (for example fonts.Brewfile).
 ###############################################################################
 
 set -euo pipefail
@@ -67,6 +70,22 @@ rm -rv /usr/share/chairlift
 # user. YutoriAo installs its own default.Brewfile instead (10-overlay.sh).
 rm -v /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile
 
+# The opt-in Brewfiles of Bluefin. YutoriAo has its own in custom/brew/.
+# The OEM Brewfiles in /usr/share/ublue-os/oem/ stay. They apply only to their
+# hardware (ASUS, Framework).
+rm -v \
+  /usr/share/ublue-os/homebrew/ai-tools.Brewfile \
+  /usr/share/ublue-os/homebrew/artwork.Brewfile \
+  /usr/share/ublue-os/homebrew/cli.Brewfile \
+  /usr/share/ublue-os/homebrew/cncf.Brewfile \
+  /usr/share/ublue-os/homebrew/experimental-ide.Brewfile \
+  /usr/share/ublue-os/homebrew/fonts.Brewfile \
+  /usr/share/ublue-os/homebrew/fonts-dev.Brewfile \
+  /usr/share/ublue-os/homebrew/ide.Brewfile \
+  /usr/share/ublue-os/homebrew/k8s-tools.Brewfile \
+  /usr/share/ublue-os/homebrew/nsl.Brewfile \
+  /usr/share/ublue-os/homebrew/swift.Brewfile
+
 # uwelcome: a banner in each new terminal.
 rm -v \
   /usr/bin/uwelcome \
@@ -78,7 +97,8 @@ rm -rv \
   /usr/share/ublue-os/agent \
   /usr/share/ublue-os/goose
 
-# YutoriAo has its own Ghostty config (10-overlay.sh copies it to /etc/skel).
+# YutoriAo has its own Ghostty config with a different file name
+# (10-overlay.sh copies it to /etc/skel).
 rm -v /etc/skel/.config/ghostty/config.ghostty
 
 echo "::endgroup::"

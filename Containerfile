@@ -6,7 +6,7 @@
 #
 # Build stages:
 #   1. common - Shared files of Project Bluefin and Aurora (ujust, uupd units,
-#               signature policy, udev rules). 15-common.sh copies them.
+#               signature policy, udev rules). 05-common.sh copies them.
 #   2. brew   - Homebrew integration files from Universal Blue
 #   3. ctx    - Build scripts and custom files, mounted during the build
 #   4. main   - base-atomic with one RUN for each build script
@@ -47,14 +47,15 @@ RUN cp /etc/dnf/dnf.conf /etc/dnf/dnf.conf.tmp \
     && mv /etc/dnf/dnf.conf.tmp /etc/dnf/dnf.conf \
     && dnf5 config-manager setopt keepcache=1 install_weak_deps=0
 
+# Common comes before the overlay, so that the YutoriAo files win.
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build/05-common.sh
+
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/build/10-overlay.sh
-
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=tmpfs,dst=/tmp \
-    /ctx/build/15-common.sh
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache/libdnf5 \

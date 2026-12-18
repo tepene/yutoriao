@@ -25,7 +25,7 @@ echo "::endgroup::"
 
 echo "::group:: Copy Brewfiles, ujust recipes and Flatpak preinstall files"
 # default.Brewfile goes to preinstall.d. brew-preinstall.service (from common,
-# see 15-common.sh) installs it for each user after the login.
+# see 05-common.sh) installs it for each user after the login.
 # The other Brewfiles are opt-in, for example "ujust install-fonts".
 mkdir -p /usr/share/ublue-os/homebrew/preinstall.d/
 cp /ctx/custom/brew/default.Brewfile /usr/share/ublue-os/homebrew/preinstall.d/
