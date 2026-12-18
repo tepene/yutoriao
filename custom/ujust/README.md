@@ -24,14 +24,17 @@ Create `.just` files in this directory with your custom commands:
 ```
 custom/ujust/
 ├── README.md          # This file
-├── custom-apps.just   # Application installation commands
-└── custom-system.just # System configuration commands
+├── custom-apps.just     # Application installation commands
+├── custom-security.just # Fingerprint, FIDO2 keys and disk unlock
+└── custom-system.just   # System configuration commands
 ```
 
 **Example Files in this directory:**
 
 - [`custom-apps.just`](custom-apps.just) - Application installation commands (Brewfiles,
   Flatpaks)
+- [`custom-security.just`](custom-security.just) - Fingerprint and FIDO2 keys (setup and
+  remove), disk unlock with FIDO2 and recovery keys
 - [`custom-system.just`](custom-system.just) - System configuration commands (dev groups,
   maintenance)
 

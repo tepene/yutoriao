@@ -47,7 +47,9 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | Base         | Fedora Atomic `base-atomic` with [projectbluefin/common](https://github.com/projectbluefin/common): ujust, udev rules, Flathub  |
 | Updates      | [uupd](https://github.com/ublue-os/uupd): the image, Flatpaks and Homebrew                                                      |
-| Hardware     | Printing (CUPS), YubiKey and FIDO keys, Thunderbolt docks (bolt)                                                                |
+| Hardware     | Printing (CUPS), YubiKey and FIDO keys, Thunderbolt docks (bolt), power profiles (tuned-ppd)                                    |
+| Disk unlock  | TPM2, FIDO2 key or recovery key for an encrypted disk (see below)                                                               |
+| Sign-in      | Fingerprint and FIDO2 keys for sudo and system prompts, fingerprint for the lock screen (see below)                             |
 | Codecs       | Fedora (`ffmpeg-free`). Flatpak apps bring their own codecs.                                                                    |
 | Desktop      | [niri](https://github.com/niri-wm/niri) (scrollable tiling) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell |
 | Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter)                                                |
@@ -57,6 +59,38 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Applications | Flatpak (Flathub) and Homebrew. Firefox is the Flatpak, not the RPM.                                                            |
 | Containers   | Podman, toolbox and Docker CE                                                                                                   |
 | VMs          | libvirt with QEMU                                                                                                               |
+
+## Hardware Authentication
+
+The fingerprint reader and FIDO2 keys (for example a YubiKey) work for `sudo`, `su` and the system
+prompts. The lock screen uses the fingerprint, but not FIDO2 keys. The greeter after boot asks
+only for the password, because the password also unlocks the keyring. The password always works.
+
+| Command                    | What it does                                                     |
+| -------------------------- | ---------------------------------------------------------------- |
+| `ujust setup-fingerprint`  | Save a finger if none is saved, then use it for sudo and prompts |
+| `ujust remove-fingerprint` | Stop the fingerprint for sudo and prompts                        |
+| `ujust setup-fido2`        | Save a FIDO2 key (run it again for a second key)                 |
+| `ujust remove-fido2`       | Stop the FIDO2 key for sudo and prompts                          |
+
+The commands change the authselect profile from `local` to `yutoriao`. This profile is the same,
+but limits the fingerprint and FIDO2 lines to `sudo`, `su` and polkit. authselect keeps a backup
+of the old PAM files (`authselect backup-list`).
+
+### Disk Unlock
+
+If you installed with disk encryption (LUKS2), these commands add more ways to unlock the disk at
+boot. The disk password always stays.
+
+| Command                     | What it does                                                         |
+| --------------------------- | -------------------------------------------------------------------- |
+| `ujust toggle-tpm2`         | Unlock with the TPM of the laptop, with or without a PIN (common)    |
+| `ujust toggle-fido2-unlock` | Unlock with a FIDO2 key: touch only, or PIN and touch                |
+| `ujust add-recovery-key`    | Make a recovery key. It shows one time. Keep it outside the laptop.  |
+| `ujust disk-unlock-status`  | Show the unlock methods of the disk                                  |
+
+If both TPM2 and a FIDO2 key are enrolled, TPM2 comes first. The TPM refuses the key when the
+Secure Boot state changes (PCR 7). Then type the password, and run `ujust toggle-tpm2` again.
 
 ## Development
 
