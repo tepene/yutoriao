@@ -3,8 +3,8 @@
 ###############################################################################
 # Desktop
 ###############################################################################
-# niri, the Noctalia shell, the Noctalia greeter, Ghostty, Nautilus and their
-# services.
+# niri, the Noctalia shell, the Noctalia greeter, Ghostty, Nautilus, the power
+# profiles and their services.
 # Weak dependencies are off for the whole build (see Containerfile).
 ###############################################################################
 
@@ -50,6 +50,15 @@ dnf5 install -y \
 
 copr_install_isolated "scottames/ghostty" ghostty
 
+# Power profiles (power saver, balanced, performance). tuned-ppd gives the
+# D-Bus interface of power-profiles-daemon, so the power profile control of
+# Noctalia and powerprofilesctl work. Fedora Workstation uses the same package.
+# custom/usr/lib/tmpfiles.d/yutoriao-tuned.conf creates the log folder with the
+# correct SELinux label. Without it, tuned-ppd does not start.
+dnf5 install -y \
+  tuned \
+  tuned-ppd
+
 echo "::endgroup::"
 
 echo "::group:: Install the Noctalia greeter"
@@ -73,6 +82,8 @@ echo "::group:: Enable desktop services"
 
 systemctl enable greetd
 systemctl enable yutoriao-flatpak-gtk-theme.service
+systemctl enable tuned.service
+systemctl enable tuned-ppd.service
 systemctl --global enable app-com.mitchellh.ghostty.service
 
 echo "::endgroup::"
