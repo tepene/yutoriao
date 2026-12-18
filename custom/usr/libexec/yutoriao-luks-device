@@ -1,0 +1,61 @@
+#!/usr/bin/bash
+#
+# Print the LUKS partition under the root file system, for example
+# /dev/nvme0n1p3. The disk unlock recipes in custom-security.just use it.
+#
+# Adapted from /usr/bin/luks-tpm2-autounlock of projectbluefin/common
+# (ujust toggle-tpm2). We do not source that script: older versions start the
+# interactive toggle when they are sourced.
+#
+# Exit status: 0 if found, 1 if the root file system is not encrypted.
+
+set -euo pipefail
+
+#######################################
+# Print the LUKS UUID from rd.luks.uuid= or rd.luks.name=luks-<uuid> on the
+# kernel command line. Prints nothing if there is none.
+#######################################
+cmdline_luks_uuid() {
+  local arg
+  for arg in $(</proc/cmdline); do
+    case "${arg}" in
+      rd.luks.uuid=* | rd.luks.name=*)
+        arg="${arg#*=}"
+        arg="${arg%%=*}"
+        echo "${arg#luks-}"
+        return 0
+        ;;
+    esac
+  done
+}
+
+#######################################
+# Print the LUKS partition under the mounted root. /sysroot comes first,
+# because on ostree and bootc / is a composefs or overlay mount.
+# lsblk -s lists the device, then its parents. The LUKS partition is the
+# parent of the first dm-crypt mapping.
+#######################################
+root_luks_device() {
+  local mountpoint src
+  for mountpoint in /sysroot /; do
+    src="$(findmnt -nvo SOURCE "${mountpoint}" 2>/dev/null)" || continue
+    [[ "${src}" == /dev/* ]] || continue
+    lsblk -nrpso PATH,TYPE "${src}" 2>/dev/null |
+      awk 'prev == "crypt" { print $1; found = 1; exit } { prev = $2 } END { exit !found }' &&
+      return 0
+  done
+  return 1
+}
+
+main() {
+  local uuid
+  uuid="$(cmdline_luks_uuid)"
+  if [[ -n "${uuid}" && -e "/dev/disk/by-uuid/${uuid}" ]]; then
+    realpath "/dev/disk/by-uuid/${uuid}"
+  elif ! root_luks_device; then
+    echo "No encrypted root disk found. Disk unlock needs a system that was installed with disk encryption (LUKS2)." >&2
+    exit 1
+  fi
+}
+
+main "$@"

@@ -1,0 +1,85 @@
+#!/usr/bin/bash
+#
+# Enable or disable an authselect feature of the YutoriAo profile.
+# The ujust recipes in custom-security.just use this script.
+#
+# Usage: yutoriao-authselect enable|disable FEATURE
+#
+# The profile "yutoriao" is the Fedora profile "local" with small changes
+# (see custom/usr/share/authselect/vendor/yutoriao/). If "local" is active,
+# the script first changes to "yutoriao" and keeps the enabled features.
+# authselect makes a backup of the old PAM files. Restore it with
+# "authselect backup-restore <name>".
+
+set -euo pipefail
+
+readonly PROFILE="yutoriao"
+
+#######################################
+# Print the usage and stop.
+# Arguments:
+#   None
+#######################################
+usage() {
+  echo "Usage: $0 enable|disable FEATURE" >&2
+  exit 2
+}
+
+#######################################
+# Change to the yutoriao profile, if it is not active. Keep the features.
+# Arguments:
+#   None
+#######################################
+select_profile() {
+  local current
+  local -a parts
+  if ! current="$(authselect current --raw)"; then
+    echo "authselect does not manage the PAM files on this system. Nothing changed." >&2
+    exit 1
+  fi
+  read -r -a parts <<<"${current}"
+
+  case "${parts[0]}" in
+    "${PROFILE}")
+      return 0
+      ;;
+    local)
+      echo "Changing the authselect profile from local to ${PROFILE}..."
+      authselect select "${PROFILE}" "${parts[@]:1}" \
+        --backup="before-${PROFILE}-$(date +%Y%m%d-%H%M%S)"
+      ;;
+    *)
+      echo "The authselect profile is ${parts[0]}, not local. Nothing changed." >&2
+      exit 1
+      ;;
+  esac
+}
+
+main() {
+  [[ $# -eq 2 ]] || usage
+  local action="$1"
+  local feature="$2"
+
+  if [[ "${EUID}" -ne 0 ]]; then
+    echo "Run this script as root." >&2
+    exit 1
+  fi
+
+  case "${action}" in
+    enable)
+      select_profile
+      authselect enable-feature "${feature}"
+      ;;
+    disable)
+      # Disabling needs no profile change.
+      authselect disable-feature "${feature}"
+      ;;
+    *)
+      usage
+      ;;
+  esac
+
+  authselect current
+}
+
+main "$@"
