@@ -45,3 +45,7 @@ ISO_VM_NAME = "{{ get_env(name='ISO_VM_NAME', default='yutoriao-install') }}"
 # Anaconda and most installers warn below 50 GiB. The qcow2 file grows only
 # with the data.
 ISO_VM_DISK_GIB = "{{ get_env(name='ISO_VM_DISK_GIB', default='64') }}"
+# SSH to the install VM (mise run iso:ssh). The port is open on 127.0.0.1 only.
+# ISO_VM_USER is the user that you make in the installer.
+ISO_VM_SSH_PORT = "{{ get_env(name='ISO_VM_SSH_PORT', default='2222') }}"
+ISO_VM_USER = "{{ get_env(name='ISO_VM_USER', default=get_env(name='USER', default='user')) }}"

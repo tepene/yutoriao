@@ -8,6 +8,9 @@
 # The disk is first in the boot order. While it is empty, the firmware boots
 # the ISO. After the install, the VM boots from the disk.
 #
+# The network uses passt. Port ISO_VM_SSH_PORT on 127.0.0.1 of the host goes
+# to port 22 in the VM, for mise run iso:ssh.
+#
 #MISE description="Create the install VM and boot the installer ISO"
 
 set -euo pipefail
@@ -41,7 +44,7 @@ remove_vm() {
 # Create and start the VM. The 3D and SPICE settings are the same as in
 # vm:start: niri does not start with a software renderer.
 # Globals:
-#   ISO_VM_NAME, ISO_VM_DISK_GIB, VM_MEMORY, VM_CPUS
+#   ISO_VM_NAME, ISO_VM_DISK_GIB, ISO_VM_SSH_PORT, VM_MEMORY, VM_CPUS
 #######################################
 create_vm() {
   local memory_mib
@@ -56,6 +59,7 @@ create_vm() {
     --tpm backend.type=emulator,backend.version=2.0,model=tpm-crb \
     --disk "size=${ISO_VM_DISK_GIB},format=qcow2,bus=virtio,boot.order=1" \
     --disk "path=$(realpath "${ISO}"),device=cdrom,readonly=on,boot.order=2" \
+    --network "passt,portForward=127.0.0.1:${ISO_VM_SSH_PORT}:22" \
     --video model.type=virtio,model.heads=1,model.acceleration.accel3d=yes \
     --graphics spice,listen=none,gl.enable=yes \
     --import \

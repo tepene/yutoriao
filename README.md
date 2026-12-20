@@ -112,6 +112,7 @@ asks for the disk, the encryption, the user, the keyboard and the time zone on i
 | -------------------- | ------------------------------------------------------------------------- |
 | `mise run iso:build` | Build `output/iso/yutoriao-installer.iso`                                 |
 | `mise run iso:vm`    | Start an install VM (UEFI, Secure Boot, TPM 2.0) with the ISO and open it |
+| `mise run iso:ssh`   | Connect to the install VM with SSH (start sshd in the VM first)           |
 | `mise run iso:rm`    | Remove the install VM and its disk                                        |
 
 The ISO installs the image from the registry, not your local build. To install a different tag,

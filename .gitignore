@@ -1,2 +1,5 @@
 cosign.key
 output
+# Local mise settings of each developer (see .mise/config.toml)
+mise.local.toml
+.mise/config.local.toml
