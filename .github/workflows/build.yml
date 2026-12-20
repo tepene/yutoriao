@@ -212,22 +212,38 @@ jobs:
         uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
 
-      # All tags point to the same digest, so one signature covers all of them.
+      # The push step pushes each tag separately, and each push makes its own
+      # manifest digest. The digest output of the push step is for one tag
+      # only. Thus get the digest of each tag from the registry and sign each
+      # digest. Sign by digest, not by tag, so that the signature is for the
+      # image that this build pushed.
       - name: Sign container image
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
-          DIGEST: ${{ steps.push.outputs.digest }}
+          TAGS: ${{ steps.build_image.outputs.tags }}
           COSIGN_EXPERIMENTAL: false
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
         run: |
-          cosign sign -y --key env://COSIGN_PRIVATE_KEY "${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+          set -euo pipefail
+          declare -A signed=()
+          for tag in ${TAGS}; do
+            digest="$(skopeo inspect --format '{{.Digest}}' "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}")"
+            echo "${tag}: ${digest}"
+            if [[ -z "${signed[${digest}]:-}" ]]; then
+              cosign sign -y --key env://COSIGN_PRIVATE_KEY "${IMAGE_REGISTRY}/${IMAGE_NAME}@${digest}"
+              signed[${digest}]=1
+            fi
+          done
 
       # Installed systems check the signature with cosign.pub (40-signature-policy.sh).
-      # Check it here too, so that a broken signature fails the build.
+      # Check each tag here too, so that a missing or broken signature fails the build.
       - name: Verify signature
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
-          DIGEST: ${{ steps.push.outputs.digest }}
+          TAGS: ${{ steps.build_image.outputs.tags }}
         run: |
-          cosign verify --key cosign.pub "${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}" > /dev/null
-          echo "Signature verified for ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+          set -euo pipefail
+          for tag in ${TAGS}; do
+            cosign verify --key cosign.pub "${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}" > /dev/null
+            echo "Signature verified for ${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}"
+          done
