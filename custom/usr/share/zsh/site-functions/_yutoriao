@@ -1,5 +1,11 @@
 #compdef yutoriao
 
-# zsh completion for yutoriao, a second name for ujust (/usr/bin/yutoriao is
-# a symlink to ujust). Use the ujust completion from projectbluefin/common.
-_ujust "$@"
+# zsh completion for yutoriao (/usr/bin/yutoriao). Complete the names of the
+# recipes, with their descriptions, for the first argument.
+
+local -a recipes
+if (( CURRENT == 2 )); then
+  recipes=("${(@f)$(yutoriao --dump --dump-format json 2>/dev/null \
+    | jq -r '.recipes[] | select(.private | not) | "\(.name):\(.doc // "")"')}")
+  _describe 'recipe' recipes
+fi

@@ -16,7 +16,7 @@ install-default-apps:
 install-fonts:
     #!/usr/bin/env bash
     echo "Installing fonts via Homebrew..."
-    brew bundle --file /usr/share/ublue-os/homebrew/fonts.Brewfile
+    brew bundle --file /usr/share/yutoriao/brew/fonts.Brewfile
 
 # Install all Brewfiles at once
 [group('Apps')]
@@ -24,7 +24,7 @@ install-all-brew:
     #!/usr/bin/env bash
     echo "Installing all applications from Brewfiles..."
     brew bundle --file /usr/share/ublue-os/homebrew/preinstall.d/default.Brewfile
-    brew bundle --file /usr/share/ublue-os/homebrew/fonts.Brewfile
+    brew bundle --file /usr/share/yutoriao/brew/fonts.Brewfile
 
 # Install a Flatpak application from Flathub
 [group('Apps')]

@@ -35,8 +35,8 @@ and modern container-native architecture of its foundation.
 
 YutoriAo is a small, immutable workstation image for Intel and AMD systems with integrated
 graphics. It uses the Fedora Atomic Desktops base `base-atomic` and the shared files of
-[Project Bluefin](https://github.com/projectbluefin/common) for ujust, automatic updates and
-hardware support. It adds niri and Noctalia as a calm tiling desktop.
+[Project Bluefin](https://github.com/projectbluefin/common) for automatic updates and hardware
+support. It adds niri and Noctalia as a calm tiling desktop.
 
 Applications and developer tools come from Flatpak and Homebrew where possible. The image
 contains only what needs root: hardware support, the desktop, Docker and virtualization.
@@ -45,7 +45,7 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 
 | Area         | Content                                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Base         | Fedora Atomic `base-atomic` with [projectbluefin/common](https://github.com/projectbluefin/common): ujust, udev rules, Flathub  |
+| Base         | Fedora Atomic `base-atomic` with [projectbluefin/common](https://github.com/projectbluefin/common): udev rules, Flathub         |
 | Updates      | [uupd](https://github.com/ublue-os/uupd): the image, Flatpaks and Homebrew                                                      |
 | Hardware     | Printing (CUPS), YubiKey and FIDO keys, Thunderbolt docks (bolt), power profiles (tuned-ppd)                                    |
 | Disk unlock  | TPM2, FIDO2 key or recovery key for an encrypted disk (see below)                                                               |
@@ -58,10 +58,10 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Privacy      | The shell sends no HTTP requests (`offline_mode = true`)                                                                        |
 | Applications | Flatpak (Flathub) and Homebrew. Firefox is the Flatpak, not the RPM.                                                            |
 | Containers   | Podman, toolbox and Docker CE                                                                                                   |
-| VMs          | libvirt with QEMU                                                                                                               |
+| VMs | libvirt with QEMU |
 
-`yutoriao` is a second name for `ujust`, with tab completion in bash, fish and zsh. For example,
-`yutoriao toggle-tpm2` does the same as `ujust toggle-tpm2`.
+The `yutoriao` command runs the system tasks of YutoriAo, for example `yutoriao update`. Run
+`yutoriao` without arguments to see all commands. Tab completion works in bash, fish and zsh.
 
 ## Hardware Authentication
 
@@ -70,12 +70,12 @@ prompts. The lock screen uses the fingerprint, but not FIDO2 keys. The greeter a
 for the password. Only the password can unlock the keyring: after a fingerprint or FIDO2 login,
 apps would ask for the keyring password later. The password always works.
 
-| Command                    | What it does                                                     |
-| -------------------------- | ---------------------------------------------------------------- |
-| `ujust setup-fingerprint`  | Save a finger if none is saved, then use it for sudo and prompts |
-| `ujust remove-fingerprint` | Stop the fingerprint for sudo and prompts                        |
-| `ujust setup-fido2`        | Save a FIDO2 key (run it again for a second key)                 |
-| `ujust remove-fido2`       | Stop the FIDO2 key for sudo and prompts                          |
+| Command                       | What it does                                                     |
+| ----------------------------- | ---------------------------------------------------------------- |
+| `yutoriao setup-fingerprint`  | Save a finger if none is saved, then use it for sudo and prompts |
+| `yutoriao remove-fingerprint` | Stop the fingerprint for sudo and prompts                        |
+| `yutoriao setup-fido2`        | Save a FIDO2 key (run it again for a second key)                 |
+| `yutoriao remove-fido2`       | Stop the FIDO2 key for sudo and prompts                          |
 
 The commands change the authselect profile from `local` to `yutoriao`. This profile is the same,
 but limits the fingerprint and FIDO2 lines to `sudo`, `su` and polkit. authselect keeps a backup
@@ -86,15 +86,15 @@ of the old PAM files (`authselect backup-list`).
 If you installed with disk encryption (LUKS2), these commands add more ways to unlock the disk at
 boot. The disk password always stays.
 
-| Command                     | What it does                                                         |
-| --------------------------- | -------------------------------------------------------------------- |
-| `ujust toggle-tpm2`         | Unlock with the TPM of the laptop, with or without a PIN (common)    |
-| `ujust toggle-fido2-unlock` | Unlock with a FIDO2 key: touch only, or PIN and touch                |
-| `ujust add-recovery-key`    | Make a recovery key. It shows one time. Keep it outside the laptop.  |
-| `ujust disk-unlock-status`  | Show the unlock methods of the disk                                  |
+| Command                        | What it does                                                        |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `yutoriao toggle-tpm2`         | Unlock with the TPM of the laptop, with or without a PIN            |
+| `yutoriao toggle-fido2-unlock` | Unlock with a FIDO2 key: touch only, or PIN and touch               |
+| `yutoriao add-recovery-key`    | Make a recovery key. It shows one time. Keep it outside the laptop. |
+| `yutoriao disk-unlock-status`  | Show the unlock methods of the disk                                 |
 
 If both TPM2 and a FIDO2 key are enrolled, TPM2 comes first. The TPM refuses the key when the
-Secure Boot state changes (PCR 7). Then type the password, and run `ujust toggle-tpm2` again.
+Secure Boot state changes (PCR 7). Then type the password, and run `yutoriao toggle-tpm2` again.
 
 ## Installation
 
@@ -142,11 +142,11 @@ mise run vm                  # build the image, start the test VM, remove old bu
 | `mise run vm:view`  | Open the VM console in virt-manager                                    |
 | `mise run vm:ssh`   | Connect to the VM as root                                              |
 | `mise run vm:rm`    | Remove the VM and its disk                                             |
-| `mise run vm:prune` | Remove unused base disks and old image builds                          |
-| `mise run rechunk`  | Split the local image into layers by package (chunkah)                 |
-| `mise run lint`     | Check the shell scripts and the ujust recipes                          |
-| `mise run fmt`      | Format the task scripts and the ujust recipes                          |
-| `mise run clean`    | Remove `output/`                                                       |
+| `mise run vm:prune` | Remove unused base disks and old image builds    |
+| ------------------- | ------------------------------------------------ |
+| `mise run lint`     | Check the shell scripts and the yutoriao recipes |
+| `mise run fmt`      | Format the task scripts and the yutoriao recipes |
+| `mise run clean`    | Remove `output/`                                 |
 
 Log in to the test VM as `test` with the password `test`. To change the VM settings, set the
 variables from [`.mise/config.toml`](.mise/config.toml), for example

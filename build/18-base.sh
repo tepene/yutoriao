@@ -4,7 +4,7 @@
 # Base
 ###############################################################################
 # The parts of Universal Blue base-main that base-atomic and the common files
-# do not have: the packages for ujust, automatic updates with uupd, printing,
+# do not have: the packages for yutoriao, automatic updates with uupd, printing,
 # YubiKey and FIDO keys, the fingerprint reader, Thunderbolt docks, and Flathub.
 # Also the authselect profile for the fingerprint and FIDO2 keys.
 # Weak dependencies are off for the whole build (see Containerfile).
@@ -16,9 +16,6 @@ set -euxo pipefail
 # shellcheck source=/dev/null
 source /ctx/build/copr-helpers.sh
 
-# The ujust recipes of common need just 1.56 or later (see 00-entry.just).
-JUST_MIN_VERSION="1.56.0"
-
 # SHA-256 of the files of the Fedora authselect profile "local" (authselect
 # 1.8.0), on which custom/usr/share/authselect/vendor/yutoriao/ is based.
 AUTHSELECT_SYSTEM_AUTH_SHA256="94554168d3867f425c0332433070bf36d371b353173fd75c0981428219046fe2"
@@ -29,7 +26,7 @@ FLATHUB_REPO_SHA256="3371dd250e61d9e1633630073fefda153cd4426f72f4afa0c3373ae2e8f
 
 echo "::group:: Install base packages"
 
-# just, gum, fzf and jq: ujust and its recipes
+# just, gum, fzf and jq: the yutoriao command, its recipes and completions
 # system-config-printer: a GUI to add printers. CUPS and the drivers are in base-atomic.
 # yubikey-manager (ykman), pam-u2f and pamu2fcfg: manage YubiKeys, and use
 #   FIDO keys for sudo and system prompts. libfido2 and pcsc-lite are in base-atomic.
@@ -52,12 +49,6 @@ dnf5 install -y \
   fprintd-pam \
   bolt
 
-just_version="$(just --version | awk '{ print $2 }')"
-if [[ "$(printf '%s\n%s\n' "${JUST_MIN_VERSION}" "${just_version}" | sort -V | head -n1)" != "${JUST_MIN_VERSION}" ]]; then
-  echo "::error::just ${just_version} is too old. ujust needs ${JUST_MIN_VERSION} or later." >&2
-  exit 1
-fi
-
 echo "::endgroup::"
 
 echo "::group:: Complete the yutoriao authselect profile"
@@ -68,7 +59,7 @@ echo "::group:: Complete the yutoriao authselect profile"
 #   - The greeter stays password-only. The password also unlocks the keyring.
 # 10-overlay.sh copied the changed files (system-auth, password-auth, README)
 # from custom/usr/share/authselect/vendor/yutoriao/. Copy the other files
-# unchanged from "local". The ujust recipes (custom-security.just) select it.
+# unchanged from "local". The yutoriao recipes (custom-security.just) select it.
 local_dir="/usr/share/authselect/default/local"
 profile_dir="/usr/share/authselect/vendor/yutoriao"
 

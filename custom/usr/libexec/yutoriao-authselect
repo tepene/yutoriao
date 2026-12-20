@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 #
 # Enable or disable an authselect feature of the YutoriAo profile.
-# The ujust recipes in custom-security.just use this script.
+# The yutoriao recipes in custom-security.just use this script.
 #
 # Usage: yutoriao-authselect enable|disable FEATURE
 #

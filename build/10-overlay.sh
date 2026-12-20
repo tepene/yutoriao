@@ -23,24 +23,28 @@ echo "::group:: Overlay YutoriAo system files"
 rsync -rlK /ctx/custom/usr/ /usr/
 echo "::endgroup::"
 
-echo "::group:: Copy Brewfiles, ujust recipes and Flatpak preinstall files"
+echo "::group:: Copy Brewfiles, yutoriao recipes and Flatpak preinstall files"
 # default.Brewfile goes to preinstall.d. brew-preinstall.service (from common,
 # see 05-common.sh) installs it for each user after the login.
-# The other Brewfiles are opt-in, for example "ujust install-fonts".
-mkdir -p /usr/share/ublue-os/homebrew/preinstall.d/
+# The other Brewfiles are opt-in, for example "yutoriao install-fonts". Only
+# the yutoriao recipes read them, so they go to /usr/share/yutoriao/brew/.
+mkdir -p /usr/share/ublue-os/homebrew/preinstall.d/ /usr/share/yutoriao/brew/
 cp /ctx/custom/brew/default.Brewfile /usr/share/ublue-os/homebrew/preinstall.d/
 for brewfile in /ctx/custom/brew/*.Brewfile; do
   [[ "${brewfile##*/}" == default.Brewfile ]] && continue
-  cp "${brewfile}" /usr/share/ublue-os/homebrew/
+  cp "${brewfile}" /usr/share/yutoriao/brew/
 done
 
-# Merge the recipes in a fixed order. The file is written new on each build.
-mkdir -p /usr/share/ublue-os/just/
-: >/usr/share/ublue-os/just/60-custom.just
-mapfile -t recipes < <(find /ctx/custom/ujust -type f -iname '*.just' | LC_ALL=C sort)
+# Put all recipe files into the one file that /usr/bin/yutoriao reads. The
+# name order puts 00-main.just (the default recipe) first. "mise run lint"
+# merges the files in the same way and parses the result.
+just_file="/usr/share/yutoriao/just/yutoriao.just"
+mkdir -p "$(dirname "${just_file}")"
+: >"${just_file}"
+mapfile -t recipes < <(find /ctx/custom/just -type f -iname '*.just' | LC_ALL=C sort)
 for recipe in "${recipes[@]}"; do
-  cat "${recipe}" >>/usr/share/ublue-os/just/60-custom.just
-  printf '\n' >>/usr/share/ublue-os/just/60-custom.just
+  cat "${recipe}" >>"${just_file}"
+  printf '\n' >>"${just_file}"
 done
 
 mkdir -p /usr/share/flatpak/preinstall.d/

@@ -5,7 +5,7 @@ permissions:
 on:
   pull_request:
     paths:
-      - "custom/ujust/**"
+      - "custom/just/**"
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -19,16 +19,24 @@ jobs:
       - name: Validate Justfiles
         shell: bash
         run: |
-          echo "Validating justfiles in custom/ujust/ directory..."
+          echo "Validating justfiles in custom/just/ directory..."
 
           set -xeuo pipefail
 
-          # Validate custom ujust files
-          find "custom/ujust" -iname '*.just' -print0 | \
+          # Check the format of each recipe file
+          find "custom/just" -iname '*.just' -print0 | \
             while IFS= read -r -d '' justfile ; do \
               echo "::group:: ===$(basename "$justfile")==="
               just --unstable --fmt --check -f "$justfile"
               echo "::endgroup::"
             done
+
+          # build/10-overlay.sh puts all recipe files into one file. Do the
+          # same here, and parse the result. This finds a recipe name that is
+          # used two times.
+          merged="$(mktemp)"
+          find "custom/just" -iname '*.just' | LC_ALL=C sort | \
+            while read -r justfile ; do cat "$justfile"; printf '\n'; done > "$merged"
+          just --justfile "$merged" --summary
 
           echo "All justfiles are valid"

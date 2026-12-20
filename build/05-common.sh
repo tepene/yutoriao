@@ -7,16 +7,17 @@
 # https://github.com/projectbluefin/common (system_files/shared)
 # Adapted from https://github.com/projectbluefin/finpilot (build/10-overlay.sh)
 #
-# These files replace parts of Universal Blue base-main: ujust and its recipes,
-# the uupd units and config, the container signature policy, udev rules (for
-# example FIDO and YubiKey keys) and the first-boot setup services.
+# These files replace parts of Universal Blue base-main: the uupd units and
+# config, the container signature policy, udev rules (for example FIDO and
+# YubiKey keys) and the first-boot setup services. YutoriAo does not use ujust
+# and the recipes of common. It has its own command, yutoriao.
 #
 # Some files are for Bluefin only, or add services that YutoriAo does not want.
 # This script removes them. rm runs without -f, so the build stops if one of
 # these files moves upstream. Then update the list.
 #
 # This script runs before 10-overlay.sh. Thus the YutoriAo files replace the
-# common files that have the same path (for example fonts.Brewfile).
+# common files that have the same path.
 ###############################################################################
 
 set -euo pipefail
@@ -70,7 +71,8 @@ rm -rv /usr/share/chairlift
 # user. YutoriAo installs its own default.Brewfile instead (10-overlay.sh).
 rm -v /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile
 
-# The opt-in Brewfiles of Bluefin. YutoriAo has its own in custom/brew/.
+# The opt-in Brewfiles of Bluefin. YutoriAo has its own in custom/brew/, which
+# go to /usr/share/yutoriao/brew/ (10-overlay.sh).
 # The OEM Brewfiles in /usr/share/ublue-os/oem/ stay. They apply only to their
 # hardware (ASUS, Framework).
 rm -v \
@@ -86,16 +88,29 @@ rm -v \
   /usr/share/ublue-os/homebrew/nsl.Brewfile \
   /usr/share/ublue-os/homebrew/swift.Brewfile
 
-# uwelcome: a banner in each new terminal.
+# uwelcome: a banner in each new terminal. fish_greeting.fish starts it in fish.
+# Without this file, fish shows its own greeting.
 rm -v \
   /usr/bin/uwelcome \
-  /etc/profile.d/uwelcome.sh
+  /etc/profile.d/uwelcome.sh \
+  /usr/share/fish/vendor_conf.d/fish_greeting.fish
 rm -rv /etc/uwelcome
 
 # Documentation for AI agents and the Goose config of Bluefin.
 rm -rv \
   /usr/share/ublue-os/agent \
   /usr/share/ublue-os/goose
+
+# ujust and the recipes of common. YutoriAo has its own command, yutoriao, with
+# its own recipes (custom/just/, see 10-overlay.sh). Some recipes were copied
+# one time from common. Thus an update of common does not change the commands.
+# luks-tpm2-autounlock stays: yutoriao toggle-tpm2 uses it.
+rm -v \
+  /usr/bin/ujust \
+  /usr/share/bash-completion/completions/ujust \
+  /usr/share/fish/vendor_completions.d/ujust.fish \
+  /usr/share/zsh/site-functions/_ujust
+rm -rv /usr/share/ublue-os/just
 
 # YutoriAo has its own Ghostty config with a different file name
 # (10-overlay.sh copies it to /etc/skel).

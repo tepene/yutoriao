@@ -1,5 +1,12 @@
-# bash completion for yutoriao, a second name for ujust (/usr/bin/yutoriao is
-# a symlink to ujust). Use the ujust completion from projectbluefin/common.
-# shellcheck source=/dev/null
-source /usr/share/bash-completion/completions/ujust
-complete -F _ujust yutoriao
+# bash completion for yutoriao (/usr/bin/yutoriao). Complete the names of the
+# recipes for the first argument.
+
+_yutoriao() {
+  local cur="${COMP_WORDS[COMP_CWORD]}"
+  COMPREPLY=()
+  if [[ "${COMP_CWORD}" -eq 1 ]]; then
+    mapfile -t COMPREPLY < <(compgen -W "$(yutoriao --summary 2>/dev/null)" -- "${cur}")
+  fi
+}
+
+complete -F _yutoriao yutoriao

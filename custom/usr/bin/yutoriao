@@ -1,1 +1,5 @@
-ujust
+#!/usr/bin/bash
+# yutoriao: the system commands of YutoriAo. Run it without arguments to see
+# the list of commands. The recipes are in /usr/share/yutoriao/just/yutoriao.just.
+# build/10-overlay.sh makes that file from custom/just/ in the repository.
+exec just --justfile /usr/share/yutoriao/just/yutoriao.just "$@"

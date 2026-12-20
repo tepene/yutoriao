@@ -4,7 +4,7 @@
 # /dev/nvme0n1p3. The disk unlock recipes in custom-security.just use it.
 #
 # Adapted from /usr/bin/luks-tpm2-autounlock of projectbluefin/common
-# (ujust toggle-tpm2). We do not source that script: older versions start the
+# (yutoriao toggle-tpm2). We do not source that script: older versions start the
 # interactive toggle when they are sourced.
 #
 # Exit status: 0 if found, 1 if the root file system is not encrypted.

@@ -68,9 +68,15 @@ remove-fido2:
         rm "${keys_file}"
     fi
 
-## Disk unlock at boot. The disk password always stays. TPM2 has its own recipe
-## from common: ujust toggle-tpm2. If both TPM2 and a FIDO2 key are enrolled,
-## TPM2 comes first, and the key is only a fallback.
+## Disk unlock at boot. The disk password always stays. If both TPM2 and a
+## FIDO2 key are enrolled, TPM2 comes first, and the key is only a fallback.
+
+## luks-tpm2-autounlock comes from projectbluefin/common.
+
+# Unlock the encrypted disk at boot with the TPM of the laptop
+[group('Security')]
+toggle-tpm2:
+    @/usr/bin/luks-tpm2-autounlock
 
 # Unlock the encrypted disk at boot with a FIDO2 key (for example a YubiKey)
 [group('Security')]
