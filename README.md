@@ -100,11 +100,12 @@ The installer ISO is the Fedora netinstall ISO with a small kickstart
 `ghcr.io/tepene/yutoriao:stable` during the install, so the ISO does not go out of date. Anaconda
 asks for the disk, the encryption, the user, the keyboard and the time zone on its usual screens.
 
-- Automatic partitioning makes EFI, `/boot` and an XFS root. Select **Custom** for a different
+- Automatic partitioning makes the layout of the Fedora Atomic desktops: EFI, an ext4 `/boot`
+  and a btrfs root with the subvolumes `root`, `home` and `var`. Select **Custom** for a different
   layout.
-- Select **Encrypt my data** for LUKS2. Encryption cannot be added later without a reinstall,
-  because XFS cannot shrink to make space for the LUKS2 header. After the install, add TPM2,
-  FIDO2 keys and a recovery key with the commands in [Disk Unlock](#disk-unlock).
+- Select **Encrypt my data** for LUKS2. To add encryption later, you must start from a live USB
+  stick and use `cryptsetup reencrypt`. After the install, add TPM2, FIDO2 keys and a recovery key
+  with the commands in [Disk Unlock](#disk-unlock).
 - Each update after the install checks the cosign signature of the image.
 
 | Task                 | What it does                                                              |

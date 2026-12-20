@@ -20,3 +20,18 @@ ostreecontainer --url=ghcr.io/tepene/yutoriao:stable --no-signature-verification
 %post --erroronfail
 bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ghcr.io/tepene/yutoriao:stable
 %end
+
+# Remove the root line from /etc/fstab. The kernel arguments root= and
+# rootflags= already mount the root. With the root line, systemd-remount-fs
+# tries to remount the composefs root at each boot and fails. The other lines
+# (/boot, /boot/efi, /var, /var/home) stay.
+# Fedora 46 makes the same change for bootc installs, so remove this section
+# when the ISO uses Fedora 46.
+# https://bugzilla.redhat.com/show_bug.cgi?id=2348934
+# https://github.com/bootc-dev/bootc/issues/971
+%post --erroronfail
+awk '$1 ~ /^#/ || $2 != "/"' /etc/fstab >/etc/fstab.new
+mv /etc/fstab.new /etc/fstab
+restorecon /etc/fstab
+cat /etc/fstab
+%end
