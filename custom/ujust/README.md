@@ -14,7 +14,8 @@ for commands rather than builds.
 1. **During Build**: All `.just` files in this directory are consolidated and copied to
    `/usr/share/ublue-os/just/60-custom.just` in the image. The `ujust` command and the common
    recipes come from [projectbluefin/common](https://github.com/projectbluefin/common).
-2. **After Installation**: Users run `ujust` to see available commands
+2. **After Installation**: Users run `ujust` to see available commands. `yutoriao` is a second
+   name for `ujust` (a symlink in `custom/usr/bin/`, with completions in `custom/usr/share/`).
 3. **User Experience**: Simple command interface for system tasks
 
 ## File Structure

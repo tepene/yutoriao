@@ -60,6 +60,9 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Containers   | Podman, toolbox and Docker CE                                                                                                   |
 | VMs          | libvirt with QEMU                                                                                                               |
 
+`yutoriao` is a second name for `ujust`, with tab completion in bash, fish and zsh. For example,
+`yutoriao toggle-tpm2` does the same as `ujust toggle-tpm2`.
+
 ## Hardware Authentication
 
 The fingerprint reader and FIDO2 keys (for example a YubiKey) work for `sudo`, `su` and the system
