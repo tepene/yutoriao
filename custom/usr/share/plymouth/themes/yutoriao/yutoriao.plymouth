@@ -1,0 +1,74 @@
+# The boot graphic of YutoriAo: ゆとり青 and the Fedora spinner below it.
+# Based on the spinner theme of Fedora (plymouth-theme-spinner).
+#
+# build/20-desktop.sh copies the spinner images into this folder and sets this
+# theme as the default. watermark.png comes from "mise run assets".
+#
+# Vertical positions (0 is the top, 1 is the bottom):
+#   Watermark  .42  ゆとり青
+#   Title      .62  only for updates ("Installing Updates...")
+#   Spinner    .70
+#   Dialog     .70  the LUKS password or FIDO2 PIN prompt. Plymouth hides the
+#                   spinner while the prompt shows.
+
+[Plymouth Theme]
+Name=YutoriAo
+Description=ゆとり青 with the Fedora spinner
+ModuleName=two-step
+
+[two-step]
+Font=Cantarell 12
+TitleFont=Cantarell Light 30
+ImageDir=/usr/share/plymouth/themes/yutoriao
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.7
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.62
+HorizontalAlignment=.5
+VerticalAlignment=.7
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.42
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x0d1117
+BackgroundEndColor=0x0d1117
+ProgressBarBackgroundColor=0x30363d
+ProgressBarForegroundColor=0x4a90d9
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing Updates...
+SubTitle=Do not turn off your computer
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading System...
+SubTitle=Do not turn off your computer
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading Firmware...
+SubTitle=Do not turn off your computer
+
+[system-reset]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Resetting System...
+SubTitle=Do not turn off your computer

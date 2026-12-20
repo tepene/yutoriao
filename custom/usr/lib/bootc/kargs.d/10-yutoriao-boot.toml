@@ -1,0 +1,8 @@
+# Kernel arguments for the boot graphic (Plymouth theme yutoriao).
+#   rhgb   show the graphic, not the boot messages
+#   quiet  show only kernel messages that are errors
+# Press Esc during boot to see the messages.
+#
+# bootc applies this file at install. At "bootc upgrade", bootc applies only
+# the changes to this file, compared to the booted image.
+kargs = ["rhgb", "quiet"]

@@ -4,7 +4,7 @@
 # Desktop
 ###############################################################################
 # niri, the Noctalia shell, the Noctalia greeter, Ghostty, Nautilus, the power
-# profiles and their services.
+# profiles, the boot graphic and the services.
 # Weak dependencies are off for the whole build (see Containerfile).
 ###############################################################################
 
@@ -76,6 +76,47 @@ dnf5 install -y --nogpgcheck \
   terra-release
 dnf5 install -y noctalia-greeter
 dnf5 config-manager setopt 'terra*.enabled=0'
+
+echo "::endgroup::"
+
+echo "::group:: Logo 青 in the greeter"
+
+# The greeter loads a fixed noctalia.svg file. No setting can change it, so
+# copy our logo over the file of the package. Each build installs the package
+# again, then this step runs again. "mise run assets" makes greeter-logo.svg.
+# The control-center button of the bar uses logo.svg through a setting
+# (custom/usr/share/yutoriao/etc/xdg/noctalia/20-bar.toml).
+# The noctalia.svg of the shell stays: the shell uses it for its settings app
+# (launcher and window icon) and for the setup wizard.
+# Stop the build if the package moves its logo, so that this step is not
+# silently without effect.
+greeter_logo=/usr/share/noctalia-greeter/assets/noctalia.svg
+test -f "${greeter_logo}"
+cp /usr/share/yutoriao/greeter-logo.svg "${greeter_logo}"
+
+echo "::endgroup::"
+
+echo "::group:: Boot graphic (Plymouth theme yutoriao)"
+
+# 10-overlay.sh copied yutoriao.plymouth and watermark.png. The theme uses the
+# spinner images of Fedora (plymouth-theme-spinner, in base-atomic). Copy them
+# here, so that each build gets the current images and no Fedora file changes.
+# The watermarks of the spinner theme stay out. Ours is watermark.png.
+# 80-initramfs.sh puts the default theme into the initramfs.
+spinner_dir=/usr/share/plymouth/themes/spinner
+theme_dir=/usr/share/plymouth/themes/yutoriao
+for image in "${spinner_dir}"/*.png; do
+  if [[ "${image}" == *watermark.png ]]; then
+    continue
+  fi
+  cp "${image}" "${theme_dir}/"
+done
+# two-step needs these images. Stop the build if the spinner theme changed.
+for image in animation-0001.png throbber-0001.png entry.png bullet.png lock.png watermark.png; do
+  test -s "${theme_dir}/${image}"
+done
+# Without -R, the command does not build the initramfs (80-initramfs.sh does).
+plymouth-set-default-theme yutoriao
 
 echo "::endgroup::"
 

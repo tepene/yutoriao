@@ -141,3 +141,9 @@ show_label = false
 
 [widget.battery.actions]
 left = "panel-toggle session"
+
+# Control-center button at the right end: the YutoriAo logo 青, not the Noctalia logo.
+# colorize tints it with the icon color of the bar, as the other icons.
+[widget.control-center]
+custom_image          = "/usr/share/yutoriao/logo.svg"
+custom_image_colorize = true

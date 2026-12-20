@@ -10,6 +10,8 @@
 # The YutoriAo dracut config adds the modules for TPM2 and FIDO2 disk unlock:
 # custom/usr/lib/dracut/dracut.conf.d/90-yutoriao-luks.conf
 #
+# The plymouth dracut module adds the default boot graphic (20-desktop.sh).
+#
 # The dracut options are the same as in Bluefin:
 #   --no-hostonly   include the modules for all hardware, not only the build host
 #   --reproducible  the same input gives the same file
@@ -73,4 +75,15 @@ for module in fido2 tpm2-tss pkcs11 pcsc; do
   fi
   echo "Found: ${module}"
 done
+echo "::endgroup::"
+
+echo "::group:: Make sure that the boot graphic is in the initramfs"
+# 20-desktop.sh sets the Plymouth theme yutoriao as the default.
+watermark="usr/share/plymouth/themes/yutoriao/watermark.png"
+contents="$(lsinitrd "${initramfs}")"
+if ! grep -q "${watermark}$" <<<"${contents}"; then
+  echo "::error::${watermark} is not in ${initramfs}" >&2
+  exit 1
+fi
+echo "Found: ${watermark}"
 echo "::endgroup::"
