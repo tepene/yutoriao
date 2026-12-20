@@ -11,7 +11,7 @@ step, so a change in one script does not rebuild the layers of the scripts befor
 | `18-base.sh`             | Install the packages that base-main had (tools for the yutoriao command, uupd, printing GUI, YubiKey tools, fprintd, bolt). Complete the `yutoriao` authselect profile from Fedora's `local` profile and check its checksums. Remove the Firefox RPM. Add Flathub and the sudo path. |
 | `20-desktop.sh`          | Install niri, Noctalia, the Noctalia greeter, Ghostty, Nautilus and the power profiles (tuned-ppd). Enable their services.                                    |
 | `25-dev.sh`              | Install Docker CE and libvirt with QEMU for local VMs. Enable their sockets.                                                                                   |
-| `30-workarounds.sh`      | Link `/etc/greetd` and `/etc/niri` to the read-only defaults in `/usr`                                                                                         |
+| `30-workarounds.sh`      | Link `/etc/greetd` and `/etc/niri` to the read-only defaults in `/usr`. Mask `grub-boot-success.timer`, which cannot write to the read-only `/boot`.          |
 | `40-signature-policy.sh` | Add the cosign public key and a signature policy, so that installed systems accept only signed YutoriAo images                                                 |
 | `80-initramfs.sh`        | Build the initramfs again with the dracut config of the image (TPM2 and FIDO2 disk unlock)                                                                    |
 | `90-cleanup.sh`          | Reset build-only dnf options, disable third-party repositories, check the enabled repositories, remove build leftovers                                         |

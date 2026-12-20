@@ -3,8 +3,9 @@
 ###############################################################################
 # Workarounds
 ###############################################################################
-# greetd and niri do not read XDG_CONFIG_DIRS. Link their system config
-# locations in /etc to the read-only YutoriAo defaults in /usr.
+# - greetd and niri do not read XDG_CONFIG_DIRS. Link their system config
+#   locations in /etc to the read-only YutoriAo defaults in /usr.
+# - Fedora's grub-boot-success.timer cannot work on bootc. Mask it.
 ###############################################################################
 
 set -euo pipefail
@@ -19,4 +20,16 @@ ln -sf /usr/share/yutoriao/etc/greetd /etc/greetd
 # https://niri-wm.github.io/niri/Integrating-niri.html#configuration
 ln -sf /usr/share/yutoriao/etc/xdg/niri /etc/niri
 
+echo "::endgroup::"
+
+echo "::group:: Mask grub-boot-success.timer"
+# Fedora's user timer (grub2-tools) runs "grub2-set-bootflag boot_success"
+# 2 minutes after the login. It writes /boot/grub2/grubenv, but bootc mounts
+# /boot read-only, so the unit fails at each login with "Read-only file
+# system". The flag is also not necessary: the grub.cfg of bootupd always
+# shows the menu for 1 second and does not read boot_success.
+# The timer is enabled with a static link in /usr/lib, so "disable" does not
+# work (https://bugzilla.redhat.com/show_bug.cgi?id=2229703). The mask in
+# /etc/systemd/user/ has priority over that link.
+systemctl --global mask grub-boot-success.timer
 echo "::endgroup::"
