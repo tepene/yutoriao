@@ -25,11 +25,15 @@
   ],
 
   // The rules apply in this sequence. A later rule overrides an earlier rule.
-  // Weekly plan (UTC):
-  //   Monday:  GitHub Actions of the other workflows, and the mise tools.
-  //            These do not start an image build.
-  //   Tuesday: one PR for everything that changes the image. Its merge
-  //            starts the weekly image build (build.yml).
+  // Plan (UTC):
+  //   Monday:             GitHub Actions of the other workflows, and the mise
+  //                       tools. These do not start an image build.
+  //   Tuesday and Friday: one PR for everything that changes the image. Its
+  //                       merge starts the image build (build.yml).
+  // Upstream builds base-atomic each day. Two updates a week keep the image at
+  // most 4 days behind. The image window (00:00 to 11:59) contains two runs of
+  // the Renovate workflow (every 6 hours), so one late or skipped run does
+  // not delay the update.
   // Major updates come as separate PRs, and you merge them yourself.
   // To get an update before its day, use its checkbox in the Dependency Dashboard.
   "packageRules": [
@@ -68,11 +72,11 @@
     {
       // Overrides the "github actions" group for build.yml. The PR build
       // must pass before the merge.
-      "description": "One weekly PR for everything that changes the image",
+      "description": "One PR on Tuesday and Friday for everything that changes the image",
       "matchFileNames": ["Containerfile", ".github/workflows/build.yml"],
       "matchUpdateTypes": ["digest", "pin", "pinDigest", "minor", "patch"],
-      "groupName": "weekly image update",
-      "schedule": ["* 4-9 * * 2"],
+      "groupName": "image update",
+      "schedule": ["* 0-11 * * 2,5"],
       "automerge": true,
       "ignoreTests": false,
       "labels": ["renovate", "automerge"],
@@ -82,8 +86,8 @@
       "description": "Update the chunkah pin in .mise/config.toml with the image update",
       "matchDepNames": ["quay.io/coreos/chunkah"],
       "matchUpdateTypes": ["digest", "minor", "patch"],
-      "groupName": "weekly image update",
-      "schedule": ["* 4-9 * * 2"],
+      "groupName": "image update",
+      "schedule": ["* 0-11 * * 2,5"],
       "automerge": true,
       "ignoreTests": false,
       "labels": ["renovate", "automerge"],

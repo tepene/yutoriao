@@ -21,8 +21,8 @@ on:
       - "custom/**"
       - "cosign.pub"
       - ".github/workflows/build.yml"
-  # Renovate merges the weekly image update on Tuesday (renovate.json5).
-  # That merge is a push to main and starts the weekly build.
+  # Renovate merges the image update on Tuesday and Friday (renovate.json5).
+  # That merge is a push to main and starts the build.
   workflow_dispatch:
 
 env:
