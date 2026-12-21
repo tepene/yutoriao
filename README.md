@@ -55,6 +55,7 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Boot         | Boot graphic with ゆとり青 (Plymouth). Press Esc to see the boot messages.                                                      |
 | Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter), with the logo 青                               |
 | Files        | Nautilus, also the file chooser in Flatpak apps                                                                                 |
+| VPN          | OpenVPN, OpenConnect (AnyConnect and more), IPsec, L2TP, Fortinet, SSTP, WireGuard. Set up in `nm-connection-editor`            |
 | Theme        | Colors from the wallpaper, applied to niri, Ghostty, GTK and btop                                                               |
 | Privacy      | The shell sends no HTTP requests (`offline_mode = true`)                                                                        |
 | Applications | Flatpak (Flathub) and Homebrew. Firefox is the Flatpak, not the RPM.                                                            |

@@ -4,7 +4,7 @@
 # Desktop
 ###############################################################################
 # niri, the Noctalia shell, the Noctalia greeter, Ghostty, Nautilus, the power
-# profiles, the boot graphic and the services.
+# profiles, the VPN plugins, the boot graphic and the services.
 # Weak dependencies are off for the whole build (see Containerfile).
 ###############################################################################
 
@@ -59,6 +59,47 @@ copr_install_isolated "scottames/ghostty" ghostty
 dnf5 install -y \
   tuned \
   tuned-ppd
+
+echo "::endgroup::"
+
+echo "::group:: Install VPN plugins"
+
+# NetworkManager plugins for company VPNs. WireGuard needs no plugin.
+# Each plugin comes with its -gnome package:
+#   - The auth dialog helper. Noctalia (5.5.0 or later) runs it to ask for the
+#     VPN secrets, for example the password or the SSO login of OpenConnect
+#     (src/dbus/network/vpn_auth_dialog.h in the Noctalia source).
+#   - The plugin page in nm-connection-editor, the GUI to create or import a
+#     VPN connection.
+# No nm-applet: Noctalia is the secret agent. A second agent can show a second
+# password prompt.
+# The plugins:
+#   openvpn      OpenVPN
+#   openconnect  Cisco AnyConnect, GlobalProtect, Fortinet, Pulse/Ivanti, F5.
+#                Its -gnome package brings WebKitGTK for the SSO login.
+#   vpnc         Cisco IPsec (before AnyConnect)
+#   libreswan    IPsec IKEv1 and IKEv2
+#   l2tp         L2TP over IPsec
+#   fortisslvpn  FortiGate SSL VPN
+#   sstp         Microsoft SSTP
+# Not installed: pptp (broken encryption), strongswan (the same job as
+# libreswan, and the two IPsec daemons can conflict), iodine and ssh.
+dnf5 install -y \
+  nm-connection-editor \
+  NetworkManager-openvpn \
+  NetworkManager-openvpn-gnome \
+  NetworkManager-openconnect \
+  NetworkManager-openconnect-gnome \
+  NetworkManager-vpnc \
+  NetworkManager-vpnc-gnome \
+  NetworkManager-libreswan \
+  NetworkManager-libreswan-gnome \
+  NetworkManager-l2tp \
+  NetworkManager-l2tp-gnome \
+  NetworkManager-fortisslvpn \
+  NetworkManager-fortisslvpn-gnome \
+  NetworkManager-sstp \
+  NetworkManager-sstp-gnome
 
 echo "::endgroup::"
 
