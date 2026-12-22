@@ -12,7 +12,7 @@
 #   4. main   - base-atomic with one RUN for each build script
 ###############################################################################
 
-FROM ghcr.io/projectbluefin/common:latest@sha256:29b760ff88616dc873e383e90d5af4fa7e5a56536958734220089ddd053b8411 AS common
+FROM ghcr.io/projectbluefin/common:latest@sha256:09f700aa900a84160e60feb346d8a9d9ec9743378b32f7309807388108ce2f2b AS common
 
 FROM ghcr.io/ublue-os/brew:latest@sha256:f125ff47eccf26582d808605a6ec432e9c26fd1a98f1f45658fcd29e683abd4b AS brew
 
@@ -27,7 +27,7 @@ COPY --from=common /system_files/shared /oci/common
 # The Fedora major version is pinned on purpose. A Fedora upgrade is a deliberate change.
 # base-atomic is the Fedora Atomic Desktops base without a desktop environment.
 # Universal Blue base-main was built on it. base-main is retired since 2026-12-15.
-FROM quay.io/fedora-ostree-desktops/base-atomic:45@sha256:a5bf25d5be8cd36622eee4ee81ffa0a87c2c59f31f33a2109483e657d096da26
+FROM quay.io/fedora-ostree-desktops/base-atomic:45@sha256:ca563111cba43bc123b38e4171aabd6e5d83c4d46d48e55e5be2b9cf91ff5c79
 
 # Image identity. The defaults let local builds work without build arguments.
 ARG IMAGE_NAME="yutoriao"
