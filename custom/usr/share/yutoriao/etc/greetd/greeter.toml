@@ -7,5 +7,5 @@
 default = "niri"
 
 [appearance.wallpaper]
-path = "/usr/share/backgrounds/green_blue_polygonal.jpg"
+path = "/usr/share/backgrounds/yutoriao/light/f44.jxl"
 fill_mode = "crop"

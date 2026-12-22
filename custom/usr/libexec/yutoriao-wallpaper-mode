@@ -1,0 +1,38 @@
+#!/usr/bin/bash
+#
+# Switch the wallpaper of each monitor to its light or dark pair, after the
+# theme mode changed.
+#
+# Noctalia runs this script from the theme_mode_changed hook
+# (/usr/share/yutoriao/etc/xdg/noctalia/10-yutoriao.toml) and sets
+# NOCTALIA_THEME_MODE to "light" or "dark". Noctalia itself changes only the
+# folder of the wallpaper picker, not the current wallpaper.
+#
+# A pair has the same file name in /usr/share/backgrounds/yutoriao/light and
+# /usr/share/backgrounds/yutoriao/dark (20-desktop.sh makes the folders).
+# Other wallpapers, for example from ~/Pictures, stay as they are.
+
+set -euo pipefail
+
+readonly WALLPAPER_DIR=/usr/share/backgrounds/yutoriao
+
+mode="${NOCTALIA_THEME_MODE:-}"
+case "${mode}" in
+  light) from=dark ;;
+  dark) from=light ;;
+  *) exit 0 ;;
+esac
+
+# "niri msg --json outputs" gives an object with the connector names as keys.
+mapfile -t connectors < <(niri msg --json outputs | jq -r 'keys[]')
+
+for connector in "${connectors[@]}"; do
+  current="$(noctalia msg wallpaper-get "${connector}")"
+  if [[ "${current}" != "${WALLPAPER_DIR}/${from}/"* ]]; then
+    continue
+  fi
+  pair="${WALLPAPER_DIR}/${mode}/${current##*/}"
+  if [[ -e "${pair}" ]]; then
+    noctalia msg wallpaper-set "${connector}" "${pair}"
+  fi
+done

@@ -4,7 +4,8 @@
 # Desktop
 ###############################################################################
 # niri, the Noctalia shell, the Noctalia greeter, Ghostty, Nautilus, the power
-# profiles, the VPN plugins, nwg-displays, the boot graphic and the services.
+# profiles, the VPN plugins, nwg-displays, the wallpapers, the boot graphic and
+# the services.
 # Weak dependencies are off for the whole build (see Containerfile).
 ###############################################################################
 
@@ -171,6 +172,66 @@ dnf5 install -y --nogpgcheck \
   terra-release
 dnf5 install -y noctalia-greeter
 dnf5 config-manager setopt 'terra*.enabled=0'
+
+echo "::endgroup::"
+
+echo "::group:: Wallpapers"
+
+# Wallpaper pairs for light and dark mode. The wallpaper picker of Noctalia shows
+# the folder of the active mode (directory_light and directory_dark in
+# 10-yutoriao.toml). When the mode changes, /usr/libexec/yutoriao-wallpaper-mode
+# sets the pair of the current wallpaper. A pair has the same file name in the
+# light and the dark folder. The folders contain links to the package files.
+# Noctalia and the greeter read JPEG XL. The packages pull in
+# jxl-pixbuf-loader for the thumbnails in Nautilus.
+dnf5 install -y \
+  fedora-workstation-backgrounds \
+  f43-backgrounds-base \
+  f44-backgrounds-base \
+  gnome-backgrounds
+
+backgrounds=/usr/share/backgrounds
+wallpaper_dir="${backgrounds}/yutoriao"
+install -d -m 0755 "${wallpaper_dir}/light" "${wallpaper_dir}/dark"
+
+# add_pair <name> <light file> <dark file>
+# Stop the build if a file is missing or if the two files have different
+# extensions (the script finds the pair by the same file name).
+add_pair() {
+  local name="$1" light="$2" dark="$3"
+  test -s "${light}"
+  test -s "${dark}"
+  test "${light##*.}" = "${dark##*.}"
+  ln -s "${light}" "${wallpaper_dir}/light/${name}.${light##*.}"
+  ln -s "${dark}" "${wallpaper_dir}/dark/${name}.${dark##*.}"
+}
+
+# Fedora Workstation: <name>_light.webp and <name>_dark.webp
+for light in "${backgrounds}"/fedora-workstation/*_light.*; do
+  base="${light##*/}"
+  base="${base%_light.*}"
+  add_pair "fedora-workstation-${base}" "${light}" "${light/_light./_dark.}"
+done
+
+# Fedora release defaults: day and night
+add_pair f43 "${backgrounds}/f43/default/f43-01-day.jxl" "${backgrounds}/f43/default/f43-01-night.jxl"
+add_pair f44 "${backgrounds}/f44/default/f44-01-day.jxl" "${backgrounds}/f44/default/f44-01-night.jxl"
+
+# GNOME: <name>-l.<ext> and <name>-d.<ext>. The picker does not list SVG files
+# (src/shell/wallpaper/panel/wallpaper_scanner.cpp), so skip them.
+for light in "${backgrounds}"/gnome/*-l.*; do
+  if [[ "${light}" == *.svg ]]; then
+    continue
+  fi
+  base="${light##*/}"
+  base="${base%-l.*}"
+  add_pair "gnome-${base}" "${light}" "${light%-l.*}-d.${light##*.}"
+done
+
+# 30 pairs in December 2026. Stop the build if a package lost many images.
+pair_count="$(find "${wallpaper_dir}/light" -type l | wc -l)"
+echo "Wallpaper pairs: ${pair_count}"
+test "${pair_count}" -ge 25
 
 echo "::endgroup::"
 

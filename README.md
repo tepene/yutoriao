@@ -54,10 +54,11 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Desktop      | [niri](https://github.com/niri-wm/niri) (scrollable tiling) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell |
 | Idle         | Lock after 10 minutes, screens off after 11, suspend after 15 on battery or 60 on power                                         |
 | Boot         | Boot graphic with ゆとり青 (Plymouth). Press Esc to see the boot messages.                                                      |
-| Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter), with the logo 青                               |
+| Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter), with the logo 青                              |
 | Files        | Nautilus, also the file chooser in Flatpak apps                                                                                 |
 | VPN          | OpenVPN, OpenConnect (AnyConnect and more), IPsec, L2TP, Fortinet, SSTP, WireGuard. Set up in `nm-connection-editor`            |
 | Theme        | Colors from the wallpaper, applied to niri, Ghostty, GTK and btop                                                               |
+| Wallpapers   | Fedora and GNOME, each in a light and a dark version. Light mode by default. The wallpaper follows the mode.                    |
 | Privacy      | The shell sends no HTTP requests (`offline_mode = true`)                                                                        |
 | Applications | Flatpak (Flathub) and Homebrew. Firefox is the Flatpak, not the RPM.                                                            |
 | Backup       | Pika Backup (BorgBackup) for the home folder, to a USB disk or a server                                                         |

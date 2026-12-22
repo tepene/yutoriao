@@ -10,9 +10,11 @@ polkit_agent        = true    # the image has no other polkit agent
 
 # Colors come from the default wallpaper. Noctalia builds the palette locally,
 # so this works with offline_mode = true.
+# The user switches between light and dark in the control center. The
+# wallpaper follows (see [hooks]).
 # https://github.com/noctalia-dev/noctalia/blob/main/docs/user/theming/index.mdx
 [theme]
-mode             = "dark"
+mode             = "light"
 source           = "wallpaper"
 wallpaper_scheme = "soft"       # close to the image, with gentle saturation
 terminal_colors  = "standard"   # keep red and green recognizable in diffs and errors
@@ -25,12 +27,26 @@ enable_builtin_templates   = true
 builtin_ids                = ["niri", "ghostty", "gtk3", "gtk4", "btop"]
 enable_community_templates = false   # offline_mode = true blocks them anyway
 
+# Wallpaper pairs for light and dark mode, links made by 20-desktop.sh.
+# The picker shows the folder of the active mode. In the "auto" mode, Noctalia
+# uses "directory".
+# https://github.com/noctalia-dev/noctalia/blob/main/docs/user/desktop/wallpaper.mdx
 [wallpaper]
-enabled   = true
-fill_mode = "crop"
+enabled         = true
+fill_mode       = "crop"
+directory       = "/usr/share/backgrounds/yutoriao/light"
+directory_light = "/usr/share/backgrounds/yutoriao/light"
+directory_dark  = "/usr/share/backgrounds/yutoriao/dark"
 
 [wallpaper.default]
-path = "/usr/share/backgrounds/green_blue_polygonal.jpg"
+path = "/usr/share/backgrounds/yutoriao/light/f44.jxl"
+
+# Noctalia changes only the picker folder when the mode changes. This script
+# sets the light or dark pair of the current wallpaper on each monitor.
+# A theme_mode_changed hook in ~/.config/noctalia/ replaces this one.
+# https://github.com/noctalia-dev/noctalia/blob/main/docs/user/automation/hooks.mdx
+[hooks]
+theme_mode_changed = "/usr/libexec/yutoriao-wallpaper-mode"
 
 [lockscreen]
 enabled = true
