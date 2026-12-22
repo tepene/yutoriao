@@ -134,7 +134,7 @@ dnf5 install -y "${build_deps[@]}"
 
 src_dir="$(mktemp -d)"
 curl --fail --retry 3 --silent --show-error --location \
-  "https://codeload.github.com/nwg-piotr/nwg-displays/tar.gz/${NWG_DISPLAYS_COMMIT}" |
+  "https://github.com/nwg-piotr/nwg-displays/archive/${NWG_DISPLAYS_COMMIT}.tar.gz" |
   tar -xz -C "${src_dir}" --strip-components=1
 # Stop the build if the commit does not belong to the version.
 grep -q "version=\"${NWG_DISPLAYS_VERSION#v}\"" "${src_dir}/setup.py"
