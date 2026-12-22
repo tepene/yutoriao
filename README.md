@@ -47,7 +47,7 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | Base         | Fedora Atomic `base-atomic` with [projectbluefin/common](https://github.com/projectbluefin/common): udev rules, Flathub         |
 | Updates      | [uupd](https://github.com/ublue-os/uupd): the image, Flatpaks and Homebrew                                                      |
-| Hardware     | Printing (CUPS), YubiKey and FIDO keys, Thunderbolt docks (bolt), power profiles (tuned-ppd)                                    |
+| Hardware     | Printing (CUPS), YubiKey and FIDO keys, Thunderbolt docks (bolt), power profiles (tuned-ppd), monitor settings (nwg-displays)   |
 | Disk unlock  | TPM2, FIDO2 key or recovery key for an encrypted disk (see below)                                                               |
 | Sign-in      | Fingerprint and FIDO2 keys for sudo and system prompts, fingerprint for the lock screen (see below)                             |
 | Codecs       | Fedora (`ffmpeg-free`). Flatpak apps bring their own codecs.                                                                    |

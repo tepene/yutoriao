@@ -4,7 +4,7 @@
 # Desktop
 ###############################################################################
 # niri, the Noctalia shell, the Noctalia greeter, Ghostty, Nautilus, the power
-# profiles, the VPN plugins, the boot graphic and the services.
+# profiles, the VPN plugins, nwg-displays, the boot graphic and the services.
 # Weak dependencies are off for the whole build (see Containerfile).
 ###############################################################################
 
@@ -13,6 +13,11 @@ set -euxo pipefail
 
 # shellcheck source=/dev/null
 source /ctx/build/copr-helpers.sh
+
+# nwg-displays, the monitor settings app. The build uses the source of this
+# commit. Renovate updates the version and the commit together.
+NWG_DISPLAYS_VERSION="v0.5.0"
+NWG_DISPLAYS_COMMIT="412eff2779cf123f308753faab1a182dd474ba7a"
 
 echo "::group:: Install desktop packages"
 
@@ -100,6 +105,55 @@ dnf5 install -y \
   NetworkManager-fortisslvpn-gnome \
   NetworkManager-sstp \
   NetworkManager-sstp-gnome
+
+echo "::endgroup::"
+
+echo "::group:: Install nwg-displays"
+
+# https://github.com/nwg-piotr/nwg-displays
+# A GUI to arrange the monitors, and to set the resolution and the scale.
+# It writes ~/.config/niri/monitor.kdl and adds an include for this file to
+# ~/.config/niri/config.kdl. nwg-displays is not in Fedora, COPR or Flathub,
+# so build it from the source, the same as its install.sh.
+# Runtime: GTK 3, gtk-layer-shell and PyGObject. python3-i3ipc is for sway only.
+dnf5 install -y \
+  gtk3 \
+  gtk-layer-shell \
+  python3-gobject
+
+# Remove the build tools after the build. Remove only the tools that the
+# image did not have before, so that no other package loses a dependency.
+build_deps=(python3-build python3-installer python3-wheel python3-setuptools)
+new_build_deps=()
+for package in "${build_deps[@]}"; do
+  if ! rpm -q --quiet "${package}"; then
+    new_build_deps+=("${package}")
+  fi
+done
+dnf5 install -y "${build_deps[@]}"
+
+src_dir="$(mktemp -d)"
+curl --fail --retry 3 --silent --show-error --location \
+  "https://codeload.github.com/nwg-piotr/nwg-displays/tar.gz/${NWG_DISPLAYS_COMMIT}" |
+  tar -xz -C "${src_dir}" --strip-components=1
+# Stop the build if the commit does not belong to the version.
+grep -q "version=\"${NWG_DISPLAYS_VERSION#v}\"" "${src_dir}/setup.py"
+(cd "${src_dir}" && python3 -m build --wheel --no-isolation)
+# --prefix /usr: without it, the files go to /usr/local, which is in /var on
+# bootc systems. Image updates do not change /var.
+python3 -m installer --prefix /usr "${src_dir}"/dist/*.whl
+install -D -m 0644 -t /usr/share/applications "${src_dir}/nwg-displays.desktop"
+install -D -m 0644 -t /usr/share/pixmaps "${src_dir}/nwg-displays.svg"
+install -D -m 0644 -t /usr/share/licenses/nwg-displays "${src_dir}/LICENSE"
+rm -rf "${src_dir}"
+
+if ((${#new_build_deps[@]} > 0)); then
+  dnf5 remove -y "${new_build_deps[@]}"
+fi
+test -x /usr/bin/nwg-displays
+# Stop the build if a runtime module is missing, for example after the
+# removal of the build tools.
+python3 -c "import nwg_displays.tools"
 
 echo "::endgroup::"
 

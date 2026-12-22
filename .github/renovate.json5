@@ -22,6 +22,16 @@
       ],
       "datasourceTemplate": "docker",
     },
+    {
+      "customType": "regex",
+      "description": "Update nwg-displays (the version and its commit) in 20-desktop.sh",
+      "managerFilePatterns": ["/^build/20-desktop\\.sh$/"],
+      "matchStrings": [
+        "NWG_DISPLAYS_VERSION=\"(?<currentValue>[^\"]+)\"\\s+NWG_DISPLAYS_COMMIT=\"(?<currentDigest>[a-f0-9]{40})\"",
+      ],
+      "depNameTemplate": "nwg-piotr/nwg-displays",
+      "datasourceTemplate": "github-tags",
+    },
   ],
 
   // The rules apply in this sequence. A later rule overrides an earlier rule.
@@ -73,7 +83,7 @@
       // Overrides the "github actions" group for build.yml. The PR build
       // must pass before the merge.
       "description": "One PR on Tuesday and Friday for everything that changes the image",
-      "matchFileNames": ["Containerfile", ".github/workflows/build.yml"],
+      "matchFileNames": ["Containerfile", ".github/workflows/build.yml", "build/20-desktop.sh"],
       "matchUpdateTypes": ["digest", "pin", "pinDigest", "minor", "patch"],
       "groupName": "image dependencies",
       "schedule": ["* 0-11 * * 2,5"],
