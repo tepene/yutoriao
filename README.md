@@ -60,6 +60,7 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Theme        | Colors from the wallpaper, applied to niri, Ghostty, GTK and btop                                                               |
 | Privacy      | The shell sends no HTTP requests (`offline_mode = true`)                                                                        |
 | Applications | Flatpak (Flathub) and Homebrew. Firefox is the Flatpak, not the RPM.                                                            |
+| Backup       | Pika Backup (BorgBackup) for the home folder, to a USB disk or a server                                                         |
 | Containers   | Podman, toolbox and Docker CE                                                                                                   |
 | VMs          | libvirt with QEMU                                                                                                               |
 

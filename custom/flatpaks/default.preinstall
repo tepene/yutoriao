@@ -34,6 +34,10 @@ Branch=stable
 [Flatpak Preinstall org.gnome.SimpleScan]
 Branch=stable
 
+# Backup of the home folder (BorgBackup), to a USB disk or a server
+[Flatpak Preinstall org.gnome.World.PikaBackup]
+Branch=stable
+
 # Remote desktop (RDP and VNC)
 [Flatpak Preinstall org.gnome.Connections]
 Branch=stable
