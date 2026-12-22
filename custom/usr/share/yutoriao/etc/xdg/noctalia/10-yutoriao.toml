@@ -35,6 +35,13 @@ path = "/usr/share/backgrounds/green_blue_polygonal.jpg"
 [lockscreen]
 enabled = true
 
+# Idle: lock after 10 minutes, screens off after 11 minutes, suspend after
+# 15 minutes on battery or 60 minutes on external power.
+# Apps that play video or audio can stop the idle timer (idle inhibit).
+# https://github.com/noctalia-dev/noctalia/blob/main/docs/user/services/idle.mdx
+[idle]
+behavior_order = ["lock", "screen-off", "suspend-on-battery", "suspend"]
+
 [idle.behavior.lock]
 timeout = 600
 action  = "lock"
@@ -43,4 +50,18 @@ enabled = true
 [idle.behavior.screen-off]
 timeout = 660
 action  = "screen_off"
+enabled = true
+
+# Noctalia has no idle setting for the power source. The script suspends only
+# on battery. On external power, it does nothing.
+[idle.behavior.suspend-on-battery]
+timeout = 900
+action  = "command"
+command = "/usr/libexec/yutoriao-suspend-on-battery"
+enabled = true
+
+# Also on external power. A desktop without a battery suspends here.
+[idle.behavior.suspend]
+timeout = 3600
+action  = "lock_and_suspend"
 enabled = true

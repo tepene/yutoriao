@@ -1,0 +1,49 @@
+#!/usr/bin/bash
+#
+# Suspend the system if it runs on battery. If it runs on external power, do
+# nothing.
+#
+# Noctalia runs this script when the session is idle for 15 minutes
+# (idle.behavior.suspend-on-battery in /usr/share/yutoriao/etc/xdg/noctalia/
+# 10-yutoriao.toml). Noctalia has no idle setting for the power source, thus
+# this script reads it from /sys/class/power_supply.
+#
+# Exit status: 0 if the system suspended or is on external power.
+
+set -euo pipefail
+shopt -s nullglob
+
+#######################################
+# Return 0 if the system has a battery and no external power supply is online.
+# A system without a battery (a desktop) is never on battery.
+#######################################
+on_battery() {
+  local supply type scope
+  local has_battery=false
+  for supply in /sys/class/power_supply/*; do
+    type="$(<"${supply}/type")"
+    scope=""
+    if [[ -r "${supply}/scope" ]]; then
+      scope="$(<"${supply}/scope")"
+    fi
+    # The battery of a wireless mouse or a headset has the scope "Device".
+    if [[ "${scope}" == "Device" ]]; then
+      continue
+    fi
+    if [[ "${type}" == "Battery" ]]; then
+      has_battery=true
+      continue
+    fi
+    # Mains (the AC adapter), USB (USB-C chargers) and more. One online supply
+    # means external power.
+    if [[ -r "${supply}/online" && "$(<"${supply}/online")" == "1" ]]; then
+      return 1
+    fi
+  done
+  [[ "${has_battery}" == true ]]
+}
+
+if on_battery; then
+  # Noctalia locks the session before the suspend (lock_before_suspend).
+  systemctl suspend
+fi

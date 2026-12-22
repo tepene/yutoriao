@@ -52,6 +52,7 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Sign-in      | Fingerprint and FIDO2 keys for sudo and system prompts, fingerprint for the lock screen (see below)                             |
 | Codecs       | Fedora (`ffmpeg-free`). Flatpak apps bring their own codecs.                                                                    |
 | Desktop      | [niri](https://github.com/niri-wm/niri) (scrollable tiling) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell |
+| Idle         | Lock after 10 minutes, screens off after 11, suspend after 15 on battery or 60 on power                                         |
 | Boot         | Boot graphic with ゆとり青 (Plymouth). Press Esc to see the boot messages.                                                      |
 | Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter), with the logo 青                               |
 | Files        | Nautilus, also the file chooser in Flatpak apps                                                                                 |
