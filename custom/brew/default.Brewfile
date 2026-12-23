@@ -10,7 +10,6 @@ brew "eza"        # Modern replacement for ls
 brew "fd"         # Simple, fast alternative to find
 brew "ripgrep"    # rg, a faster grep
 
-# Shell enhancements. Both need an init line in the shell config, for example
-# eval "$(starship init bash)" and eval "$(zoxide init bash)".
-brew "starship"   # Cross-shell prompt
-brew "zoxide"     # Smarter cd command
+# Shell enhancements. /etc/profile.d/yutoriao-shell.sh starts zoxide in bash.
+# The starship prompt is in the image (20-desktop.sh).
+brew "zoxide"     # Smarter cd command (z)

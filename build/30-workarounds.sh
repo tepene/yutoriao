@@ -20,6 +20,9 @@ ln -sf /usr/share/yutoriao/etc/greetd /etc/greetd
 # https://niri-wm.github.io/niri/Integrating-niri.html#configuration
 ln -sf /usr/share/yutoriao/etc/xdg/niri /etc/niri
 
+# Bash reads only /etc/profile.d. The link lets an image update change the file.
+ln -sf /usr/share/yutoriao/etc/profile.d/yutoriao-shell.sh /etc/profile.d/yutoriao-shell.sh
+
 echo "::endgroup::"
 
 echo "::group:: Mask grub-boot-success.timer"

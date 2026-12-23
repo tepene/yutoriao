@@ -4,8 +4,8 @@
 # Desktop
 ###############################################################################
 # niri, the Noctalia shell, the Noctalia greeter, Ghostty, Nautilus, the power
-# profiles, the VPN plugins, nwg-displays, the wallpapers, the boot graphic and
-# the services.
+# profiles, the VPN plugins, nwg-displays, starship, the wallpapers, the boot
+# graphic and the services.
 # Weak dependencies are off for the whole build (see Containerfile).
 ###############################################################################
 
@@ -158,10 +158,13 @@ python3 -c "import nwg_displays.tools"
 
 echo "::endgroup::"
 
-echo "::group:: Install the Noctalia greeter"
+echo "::group:: Install the Noctalia greeter and starship"
 
 # https://github.com/noctalia-dev/noctalia-greeter
-# The greeter is not in the Fedora repositories. It comes from the Terra repository.
+# https://starship.rs (the shell prompt, started by /etc/profile.d/yutoriao-shell.sh)
+# The greeter and starship are not in the Fedora repositories. They come from
+# the Terra repository. starship recommends a Nerd Font, which the build does
+# not install (weak dependencies are off).
 # The terra-release package is installed without a GPG check, as the upstream docs show.
 # All other Terra packages are installed with the GPG key from terra-release.
 # 90-cleanup.sh disables the Terra repositories at the end of the build.
@@ -170,8 +173,9 @@ fedora_version="$(rpm -E %fedora)"
 dnf5 install -y --nogpgcheck \
   --repofrompath "terra,https://repos.fyralabs.com/terra${fedora_version}" \
   terra-release
-dnf5 install -y noctalia-greeter
+dnf5 install -y noctalia-greeter starship
 dnf5 config-manager setopt 'terra*.enabled=0'
+test -x /usr/bin/starship
 
 echo "::endgroup::"
 
