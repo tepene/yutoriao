@@ -4,6 +4,16 @@
 // Find more information on the wiki:
 // https://yalter.github.io/niri/Configuration:-Window-Rules
 
+// Rounded corners for all windows. niri knows the radius, so the focus ring
+// and the shadow fit the window.
+// draw-border-with-background false: draw the ring around the window, also for
+// apps with client-side decorations.
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
 window-rule {
     match app-id=r#"btop"#
     open-floating false
@@ -12,9 +22,6 @@ window-rule {
 
     default-column-width { fixed 1200; }
     default-window-height { fixed 800; }
-
-    geometry-corner-radius 12
-    clip-to-geometry true
 }
 
 // Open the Noctalia settings window as floating.
@@ -53,11 +60,4 @@ window-rule {
 
     // Use this instead if you want them visible on third-party screenshot tools.
     // block-out-from "screencast"
-}
-
-// Example: enable rounded corners for all windows.
-// (This example rule is commented out with a "/-" in front.)
-/-window-rule {
-    geometry-corner-radius 12
-    clip-to-geometry true
 }

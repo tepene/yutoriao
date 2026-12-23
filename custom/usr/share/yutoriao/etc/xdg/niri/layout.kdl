@@ -5,7 +5,9 @@
 // https://yalter.github.io/niri/Configuration:-Layout
 layout {
     // Set gaps around windows in logical pixels.
-    gaps 16
+    // 10 between windows and at the screen edges, the same spacing as Omarchy
+    // (Hyprland gaps_in 5 on each side of a window, gaps_out 10).
+    gaps 10
 
     // Transparent workspaces, so that the Noctalia wallpaper on the backdrop is visible.
     // See layer-rule.kdl.
@@ -57,7 +59,8 @@ layout {
         // off
 
         // How many logical pixels the ring extends out from the windows.
-        width 4
+        // A thin ring. noctalia.kdl sets the colors from the Noctalia palette.
+        width 2
 
         // Colors can be set in a variety of ways:
         // - CSS named colors: "red"
@@ -112,8 +115,8 @@ layout {
 
     // You can enable drop shadows for windows.
     shadow {
-        // Uncomment the next line to enable shadows.
-        // on
+        // A soft shadow. It follows geometry-corner-radius (window-rule.kdl).
+        on
 
         // By default, the shadow draws only around its window, and not behind it.
         // Uncomment this setting to make the shadow draw behind its window.
@@ -138,13 +141,13 @@ layout {
         softness 30
 
         // Spread expands the shadow.
-        spread 5
+        spread 4
 
         // Offset moves the shadow relative to the window.
-        offset x=0 y=5
+        offset x=0 y=6
 
         // You can also change the shadow color and opacity.
-        color "#0007"
+        color "#00000050"
     }
 
     // Struts shrink the area occupied by windows, similarly to layer-shell panels.
