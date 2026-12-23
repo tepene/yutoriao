@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Keyboard Shortcuts
+GenericName=Important Hotkeys
+Comment=Show the important niri keyboard shortcuts (Super+Shift+/)
+Exec=niri msg action show-hotkey-overlay
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;
+Keywords=keys;keybindings;hotkeys;shortcuts;niri;help;

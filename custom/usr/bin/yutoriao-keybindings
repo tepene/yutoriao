@@ -1,0 +1,117 @@
+#!/usr/bin/bash
+# yutoriao-keybindings: show all niri keybindings in a searchable list (fzf).
+#
+# The script reads the niri config of the user (~/.config/niri/config.kdl) and
+# all files that it includes. If the user has no config, it reads the system
+# config (/etc/niri/config.kdl). If a key is bound two times, the last bind
+# wins, the same as in niri.
+#
+# Limit: the script reads only binds on one line, for example
+#   Mod+T hotkey-overlay-title="Open a Terminal" { spawn "ghostty"; }
+# It does not show binds that use more than one line (press/release blocks).
+#
+# Usage:
+#   yutoriao-keybindings          Open the search (fzf). Esc closes it.
+#   yutoriao-keybindings --list   Write the list to stdout.
+
+set -euo pipefail
+
+user_config="${XDG_CONFIG_HOME:-${HOME}/.config}/niri/config.kdl"
+system_config="/etc/niri/config.kdl"
+
+declare -A seen_files=()
+
+# Write the config as one text, with each include replaced by the contents of
+# the included file. Then a bind after an include overrides the bind in the
+# included file, the same as in niri.
+print_config() {
+  local file="$1"
+  local dir line target
+
+  [[ -r "${file}" ]] || return 0
+  file="$(realpath "${file}")"
+  [[ -z "${seen_files[${file}]:-}" ]] || return 0
+  seen_files["${file}"]=1
+
+  dir="$(dirname "${file}")"
+  while IFS= read -r line || [[ -n "${line}" ]]; do
+    # include "path" or include optional=true "path": use the last quoted string.
+    if [[ "${line}" =~ ^[[:space:]]*include[[:space:]].*\"([^\"]+)\"[[:space:]]*$ ]]; then
+      target="${BASH_REMATCH[1]}"
+      target="${target/#\~/${HOME}}"
+      [[ "${target}" == /* ]] || target="${dir}/${target}"
+      print_config "${target}"
+    else
+      printf '%s\n' "${line}"
+    fi
+  done <"${file}"
+}
+
+# Read the config from stdin. Write one line for each bind: the key, then the
+# title (if there is one) and the action.
+list_binds() {
+  awk '
+    # A "binds {" block. Commented-out blocks start with // or /-.
+    !in_binds && /^[[:space:]]*binds[[:space:]]*\{/ { in_binds = 1; depth = 1; next }
+    !in_binds { next }
+    /^[[:space:]]*(\/\/|\/-)/ { next }
+    # Count the braces, so that the closing brace of a bind that uses more
+    # than one line does not end the block.
+    {
+      level = depth
+      opened = gsub(/\{/, "{")
+      closed = gsub(/\}/, "}")
+      depth += opened - closed
+      if (depth <= 0) { in_binds = 0; next }
+    }
+    # A bind on one line, directly in the block: KEY [properties] { action; }
+    level == 1 && /^[[:space:]]*[^[:space:]{]+[[:space:]].*\{.*;[[:space:]]*\}[[:space:]]*$/ {
+      line = $0
+      sub(/^[[:space:]]+/, "", line)
+      key = line
+      sub(/[[:space:]].*$/, "", key)
+      sub(/^Mod\+/, "Super+", key)
+
+      title = ""
+      if (match(line, /hotkey-overlay-title="[^"]*"/)) {
+        title = substr(line, RSTART + 22, RLENGTH - 23)
+        gsub(/<[^>]*>/, "", title)
+      }
+
+      action = line
+      sub(/^[^{]*\{[[:space:]]*/, "", action)
+      sub(/;[[:space:]]*\}[[:space:]]*$/, "", action)
+
+      text = (title != "") ? title "  [" action "]" : action
+      if (!(key in binds)) { order[++count] = key }
+      binds[key] = text
+    }
+    END {
+      for (i = 1; i <= count; i++) {
+        printf "%-28s %s\n", order[i], binds[order[i]]
+      }
+    }
+  '
+}
+
+main() {
+  local config="${user_config}"
+
+  [[ -r "${config}" ]] || config="${system_config}"
+  if ! [[ -r "${config}" ]]; then
+    echo "yutoriao-keybindings: cannot read ${config}" >&2
+    exit 1
+  fi
+
+  if [[ "${1:-}" == "--list" ]] || ! [[ -t 1 ]]; then
+    print_config "${config}" | list_binds
+    return 0
+  fi
+
+  print_config "${config}" | list_binds |
+    fzf --reverse --no-sort --prompt='Keys> ' \
+      --header='Type to search. Esc closes this window.' \
+      --bind='enter:ignore' || true
+}
+
+main "$@"

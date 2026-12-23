@@ -20,8 +20,9 @@ debug {
 
 
 hotkey-overlay {
-    // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.
-    // skip-at-startup
+    // YutoriAo: do not show the "Important Hotkeys" pop-up after each login.
+    // Super+Shift+/ and "Keyboard Shortcuts" in the app menu show it.
+    skip-at-startup
 }
 
 // Uncomment this line to ask the clients to omit their client-side decorations if possible.

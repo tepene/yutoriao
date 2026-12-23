@@ -31,6 +31,15 @@ window-rule {
     open-floating true
 }
 
+// Open the keybinding search (yutoriao-keybindings, see binds.kdl) as a
+// floating window in the middle of the screen.
+window-rule {
+    match title="^Keyboard Shortcuts$"
+    open-floating true
+    default-column-width { fixed 1000; }
+    default-window-height { fixed 700; }
+}
+
 // Work around WezTerm's initial configure bug
 // by setting an empty default-column-width.
 window-rule {

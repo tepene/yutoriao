@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Search Keyboard Shortcuts
+GenericName=All Keybindings
+Comment=Search all niri keyboard shortcuts (Super+Ctrl+/)
+Exec=ghostty "--title=Keyboard Shortcuts" -e yutoriao-keybindings
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;
+Keywords=keys;keybindings;hotkeys;shortcuts;niri;help;search;

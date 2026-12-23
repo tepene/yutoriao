@@ -15,6 +15,10 @@ binds {
     // shows a list of important hotkeys.
     Mod+Shift+Slash { show-hotkey-overlay; }
 
+    // Search all keybindings (yutoriao-keybindings in a Ghostty window).
+    // The app menu has the same entry: "Search Keyboard Shortcuts".
+    Mod+Ctrl+Slash hotkey-overlay-title="Search All Keyboard Shortcuts" { spawn "ghostty" "--title=Keyboard Shortcuts" "-e" "yutoriao-keybindings"; }
+
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
     Mod+Space hotkey-overlay-title="Run an Application: Noctalia" { spawn-sh "noctalia msg panel-toggle launcher"; }
@@ -29,19 +33,20 @@ binds {
     // For example, this is a standard bind to toggle the screen reader (orca).
     Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 
-    // Volume keys through Noctalia, so that the Noctalia OSD shows the level.
+    // Volume and mic keys through Noctalia, so that the Noctalia OSD shows the level.
     // The allow-when-locked=true property makes them work even when the session is locked.
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "noctalia msg volume-up"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "noctalia msg volume-down"; }
     XF86AudioMute        allow-when-locked=true { spawn-sh "noctalia msg volume-mute"; }
-    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "noctalia msg mic-mute"; }
 
-    // Example media keys mapping using playerctl.
-    // This will work with any MPRIS-enabled media player.
-    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }
-    XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }
-    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
-    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
+    // Media keys through Noctalia. They control the active MPRIS player.
+    // https://docs.noctalia.dev/noctalia/v5.8.0/ipc/media-and-ui/#media
+    // (The niri default uses playerctl, which is not in the image.)
+    XF86AudioPlay        allow-when-locked=true { spawn-sh "noctalia msg media toggle"; }
+    XF86AudioStop        allow-when-locked=true { spawn-sh "noctalia msg media stop"; }
+    XF86AudioPrev        allow-when-locked=true { spawn-sh "noctalia msg media previous"; }
+    XF86AudioNext        allow-when-locked=true { spawn-sh "noctalia msg media next"; }
 
     // Brightness keys through Noctalia, so that the Noctalia OSD shows the level.
     XF86MonBrightnessUp   allow-when-locked=true { spawn-sh "noctalia msg brightness-up"; }
@@ -58,19 +63,19 @@ binds {
     Mod+Down  { focus-window-down; }
     Mod+Up    { focus-window-up; }
     Mod+Right { focus-column-right; }
-    Mod+H     { focus-column-left; }
-    Mod+J     { focus-window-down; }
-    Mod+K     { focus-window-up; }
-    Mod+L     { focus-column-right; }
+    Mod+H     hotkey-overlay-title="Focus Column to the Left (or Left)" { focus-column-left; }
+    Mod+J     hotkey-overlay-title="Focus Window Down (or Down)" { focus-window-down; }
+    Mod+K     hotkey-overlay-title="Focus Window Up (or Up)" { focus-window-up; }
+    Mod+L     hotkey-overlay-title="Focus Column to the Right (or Right)" { focus-column-right; }
 
     Mod+Ctrl+Left  { move-column-left; }
     Mod+Ctrl+Down  { move-window-down; }
     Mod+Ctrl+Up    { move-window-up; }
     Mod+Ctrl+Right { move-column-right; }
-    Mod+Ctrl+H     { move-column-left; }
-    Mod+Ctrl+J     { move-window-down; }
-    Mod+Ctrl+K     { move-window-up; }
-    Mod+Ctrl+L     { move-column-right; }
+    Mod+Ctrl+H     hotkey-overlay-title="Move Column Left (or Left)" { move-column-left; }
+    Mod+Ctrl+J     hotkey-overlay-title="Move Window Down (or Down)" { move-window-down; }
+    Mod+Ctrl+K     hotkey-overlay-title="Move Window Up (or Up)" { move-window-up; }
+    Mod+Ctrl+L     hotkey-overlay-title="Move Column Right (or Right)" { move-column-right; }
 
     // Alternative commands that move across workspaces when reaching
     // the first or last window in a column.
@@ -112,12 +117,12 @@ binds {
 
     Mod+Page_Down      { focus-workspace-down; }
     Mod+Page_Up        { focus-workspace-up; }
-    Mod+U              { focus-workspace-down; }
-    Mod+I              { focus-workspace-up; }
+    Mod+U              hotkey-overlay-title="Switch Workspace Down (or Page_Down)" { focus-workspace-down; }
+    Mod+I              hotkey-overlay-title="Switch Workspace Up (or Page_Up)" { focus-workspace-up; }
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
-    Mod+Ctrl+U         { move-column-to-workspace-down; }
-    Mod+Ctrl+I         { move-column-to-workspace-up; }
+    Mod+Ctrl+U         hotkey-overlay-title="Move Column to Workspace Down (or Page_Down)" { move-column-to-workspace-down; }
+    Mod+Ctrl+I         hotkey-overlay-title="Move Column to Workspace Up (or Page_Up)" { move-column-to-workspace-up; }
 
     // Alternatively, there are commands to move just a single window:
     // Mod+Ctrl+Page_Down { move-window-to-workspace-down; }
@@ -206,8 +211,9 @@ binds {
 
     Mod+R { switch-preset-column-width; }
     // Cycling through the presets in reverse order is also possible.
-    // Mod+R { switch-preset-column-width-back; }
-    Mod+Shift+R { switch-preset-window-height; }
+    Mod+Shift+R { switch-preset-column-width-back; }
+
+    Mod+Ctrl+Shift+R { switch-preset-window-height; }
     Mod+Ctrl+R { reset-window-height; }
     Mod+F { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
