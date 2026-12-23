@@ -39,7 +39,7 @@ directory_light = "/usr/share/backgrounds/yutoriao/light"
 directory_dark  = "/usr/share/backgrounds/yutoriao/dark"
 
 [wallpaper.default]
-path = "/usr/share/backgrounds/yutoriao/light/f44.jxl"
+path = "/usr/share/backgrounds/yutoriao/light/f41.png"
 
 # Noctalia changes only the picker folder when the mode changes. This script
 # sets the light or dark pair of the current wallpaper on each monitor.

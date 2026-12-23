@@ -186,8 +186,11 @@ echo "::group:: Wallpapers"
 # jxl-pixbuf-loader for the thumbnails in Nautilus.
 dnf5 install -y \
   fedora-workstation-backgrounds \
+  f41-backgrounds-base \
   f43-backgrounds-base \
   f44-backgrounds-base \
+  f45-backgrounds-base \
+  desktop-backgrounds-waves \
   gnome-backgrounds
 
 backgrounds=/usr/share/backgrounds
@@ -213,9 +216,15 @@ for light in "${backgrounds}"/fedora-workstation/*_light.*; do
   add_pair "fedora-workstation-${base}" "${light}" "${light/_light./_dark.}"
 done
 
-# Fedora release defaults: day and night
+# Fedora release defaults: day and night. F41 (blue hills, open sky) is the
+# default wallpaper, because it matches the name: yutori (space) and ao (blue).
+add_pair f41 "${backgrounds}/f41/default/f41-01-day.png" "${backgrounds}/f41/default/f41-01-night.png"
 add_pair f43 "${backgrounds}/f43/default/f43-01-day.jxl" "${backgrounds}/f43/default/f43-01-night.jxl"
 add_pair f44 "${backgrounds}/f44/default/f44-01-day.jxl" "${backgrounds}/f44/default/f44-01-night.jxl"
+add_pair f45 "${backgrounds}/f45/default/f45-01-day.jxl" "${backgrounds}/f45/default/f45-01-night.jxl"
+
+# Waves: four times of day. Use noon for light and night for dark.
+add_pair waves "${backgrounds}/waves/waves-wide-1-noon.png" "${backgrounds}/waves/waves-wide-3-night.png"
 
 # GNOME: <name>-l.<ext> and <name>-d.<ext>. The picker does not list SVG files
 # (src/shell/wallpaper/panel/wallpaper_scanner.cpp), so skip them.
@@ -228,10 +237,10 @@ for light in "${backgrounds}"/gnome/*-l.*; do
   add_pair "gnome-${base}" "${light}" "${light%-l.*}-d.${light##*.}"
 done
 
-# 30 pairs in December 2026. Stop the build if a package lost many images.
+# 33 pairs in December 2026. Stop the build if a package lost many images.
 pair_count="$(find "${wallpaper_dir}/light" -type l | wc -l)"
 echo "Wallpaper pairs: ${pair_count}"
-test "${pair_count}" -ge 25
+test "${pair_count}" -ge 28
 
 echo "::endgroup::"
 

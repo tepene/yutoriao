@@ -7,5 +7,5 @@
 default = "niri"
 
 [appearance.wallpaper]
-path = "/usr/share/backgrounds/yutoriao/light/f44.jxl"
+path = "/usr/share/backgrounds/yutoriao/light/f41.png"
 fill_mode = "crop"
