@@ -67,6 +67,14 @@ rm -v \
   /usr/share/ublue-os/homebrew/preinstall.d/bluefin-report.Brewfile
 rm -rv /usr/share/chairlift
 
+# The fastfetch wrapper of Bluefin. The aliases (fastfetch, neofetch) run
+# ublue-fastfetch, which loads a Bluefin-only config that common does not ship
+# in shared. YutoriAo runs fastfetch with its own config (30-workarounds.sh).
+rm -v \
+  /etc/profile.d/ublue-fastfetch.sh \
+  /usr/bin/ublue-fastfetch \
+  /usr/bin/ublue-bling-fastfetch
+
 # The CLI tools of Bluefin. brew-preinstall.service installs this file for each
 # user. YutoriAo installs its own default.Brewfile instead (10-overlay.sh).
 rm -v /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile

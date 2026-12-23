@@ -35,6 +35,8 @@ echo "::group:: Install base packages"
 # fprintd and fprintd-pam: the fingerprint reader for the lock screen, sudo and
 #   system prompts
 # bolt: authorize Thunderbolt and USB4 docks
+# fastfetch: system information in the terminal. The config is
+#   /etc/xdg/fastfetch/config.jsonc (30-workarounds.sh).
 dnf5 install -y \
   just \
   gum \
@@ -47,7 +49,8 @@ dnf5 install -y \
   pamu2fcfg \
   fprintd \
   fprintd-pam \
-  bolt
+  bolt \
+  fastfetch
 
 echo "::endgroup::"
 

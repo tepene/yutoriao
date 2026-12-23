@@ -1,0 +1,90 @@
+// YutoriAo fastfetch configuration.
+// build/30-workarounds.sh links this folder to /etc/xdg/fastfetch.
+// fastfetch reads ~/.config/fastfetch/config.jsonc first. To change this
+// config, copy it there, or run "fastfetch --gen-config".
+// https://github.com/fastfetch-cli/fastfetch/wiki/Configuration
+//
+// The logo here is the Fedora logo in YutoriAo blue. In a local Ghostty
+// window, /etc/profile.d/yutoriao-shell.sh shows the 青 logo instead
+// (fastfetch-logo.png).
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "builtin",
+    "source": "fedora",
+    "color": {
+      "1": "#4a90d9",
+      "2": "#e6edf3"
+    },
+    "padding": {
+      "top": 1,
+      "right": 3
+    }
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "#4a90d9",
+      "title": "#4a90d9"
+    },
+    "key": {
+      "width": 10
+    }
+  },
+  "modules": [
+    "title",
+    "separator",
+    {
+      "type": "os",
+      "key": "OS"
+    },
+    {
+      "type": "kernel",
+      "key": "Kernel"
+    },
+    {
+      "type": "uptime",
+      "key": "Uptime"
+    },
+    {
+      "type": "packages",
+      "key": "Packages"
+    },
+    {
+      "type": "shell",
+      "key": "Shell"
+    },
+    {
+      "type": "wm",
+      "key": "WM"
+    },
+    {
+      "type": "terminal",
+      "key": "Terminal"
+    },
+    "break",
+    {
+      "type": "cpu",
+      "key": "CPU"
+    },
+    {
+      "type": "gpu",
+      "key": "GPU"
+    },
+    {
+      "type": "memory",
+      "key": "Memory"
+    },
+    {
+      "type": "disk",
+      "key": "Disk",
+      "folders": "/var"
+    },
+    {
+      "type": "battery",
+      "key": "Battery"
+    },
+    "break",
+    "colors"
+  ]
+}

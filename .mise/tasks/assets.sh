@@ -6,6 +6,7 @@
 #   watermark.png  ゆとり青 for the boot graphic (Plymouth theme yutoriao)
 #   logo.svg          青 for the control-center button of the bar
 #   greeter-logo.svg  青 for the greeter, with more empty space around it
+#   fastfetch-logo.png 青 for fastfetch in Ghostty (the PNG of logo.svg)
 #
 # Needs: ImageMagick (magick) and the font Noto Sans CJK JP Light.
 # Also writes previews on the background color to output/assets-preview/.
@@ -17,6 +18,7 @@ set -euo pipefail
 readonly WATERMARK="custom/usr/share/plymouth/themes/yutoriao/watermark.png"
 readonly LOGO="custom/usr/share/yutoriao/logo.svg"
 readonly GREETER_LOGO="custom/usr/share/yutoriao/greeter-logo.svg"
+readonly FASTFETCH_LOGO="custom/usr/share/yutoriao/fastfetch-logo.png"
 readonly PREVIEW_DIR="output/assets-preview"
 readonly FONT="Noto-Sans-CJK-JP-Light"
 readonly TEXT_GRAY="ゆとり"
@@ -98,6 +100,16 @@ EOF
 }
 
 #######################################
+# Write the PNG of logo.svg for fastfetch. The kitty-direct logo of fastfetch
+# sends the file path to Ghostty, and Ghostty reads only PNG files.
+# Arguments:
+#   None
+#######################################
+make_fastfetch_logo() {
+  sed -n 's/.*base64,\([^"]*\)".*/\1/p' "${LOGO}" | base64 -d >"${FASTFETCH_LOGO}"
+}
+
+#######################################
 # Write the previews: the boot graphic at 1280x800, and the greeter logo at
 # 64 px and 128 px, as the greeter shows it.
 # Arguments:
@@ -124,8 +136,9 @@ main() {
   make_watermark
   make_logo "${LOGO}" "${LOGO_FILL}"
   make_logo "${GREETER_LOGO}" "${GREETER_LOGO_FILL}"
+  make_fastfetch_logo
   make_previews
-  magick identify "${WATERMARK}" "${LOGO}" "${GREETER_LOGO}"
+  magick identify "${WATERMARK}" "${LOGO}" "${GREETER_LOGO}" "${FASTFETCH_LOGO}"
   echo "Previews: ${PREVIEW_DIR}/"
 }
 

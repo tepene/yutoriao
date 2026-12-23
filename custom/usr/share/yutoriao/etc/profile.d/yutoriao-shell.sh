@@ -1,5 +1,6 @@
 # shellcheck shell=sh
-# Start the starship prompt and zoxide in interactive bash shells.
+# Start the starship prompt and zoxide in interactive bash shells, and show
+# the YutoriAo logo in fastfetch.
 #
 # /etc/bashrc and /etc/profile read the files in /etc/profile.d in name order.
 # The name of this file comes after brew.sh (Homebrew PATH) and
@@ -12,6 +13,12 @@
 # The default prompt is /usr/share/yutoriao/starship.toml (the Pure preset).
 # ~/.config/starship.toml or STARSHIP_CONFIG of the user replaces it.
 # fish: starship.fish from common starts starship. zoxide needs a manual line.
+#
+# fastfetch: /etc/xdg/fastfetch/config.jsonc shows the Fedora logo, which works
+# in all terminals. In a local Ghostty window, the function fastfetch shows the
+# 青 logo as an image (kitty graphics protocol, kitty-direct). Ghostty reads
+# the image file itself, so this does not work over SSH. If the user has an own
+# config (~/.config/fastfetch/config.jsonc), the function changes nothing.
 
 if [ -n "${BASH_VERSION:-}" ]; then
   case $- in
@@ -33,6 +40,17 @@ if [ -n "${BASH_VERSION:-}" ]; then
         eval "$("${_yutoriao_zoxide}" init bash)"
       fi
       unset _yutoriao_zoxide
+
+      fastfetch() {
+        if [ "${TERM_PROGRAM:-}" = ghostty ] && [ -z "${SSH_CONNECTION:-}" ] &&
+          [ ! -e "${XDG_CONFIG_HOME:-${HOME}/.config}/fastfetch/config.jsonc" ] &&
+          [ -r /usr/share/yutoriao/fastfetch-logo.png ]; then
+          command fastfetch --kitty-direct /usr/share/yutoriao/fastfetch-logo.png \
+            --logo-width 20 --logo-height 10 "$@"
+        else
+          command fastfetch "$@"
+        fi
+      }
       ;;
   esac
 fi
