@@ -5,6 +5,7 @@
 ###############################################################################
 # - greetd and niri do not read XDG_CONFIG_DIRS. Link their system config
 #   locations in /etc to the read-only YutoriAo defaults in /usr.
+# - niri-session prints to VT1 after the login. Send its output to the journal.
 # - Fedora's grub-boot-success.timer cannot work on bootc. Mask it.
 ###############################################################################
 
@@ -29,6 +30,20 @@ fastfetch --config /etc/xdg/fastfetch/config.jsonc --pipe >/dev/null
 # Bash reads only /etc/profile.d. The link lets an image update change the file.
 ln -sf /usr/share/yutoriao/etc/profile.d/yutoriao-shell.sh /etc/profile.d/yutoriao-shell.sh
 
+echo "::endgroup::"
+
+echo "::group:: Send the niri-session output to the journal"
+# greetd connects the session to VT1. niri-session prints a message there
+# before niri starts (probably the warning of "systemctl --user
+# import-environment"), and it shows for a moment after the login.
+# systemd-cat sends stdout and stderr to the journal instead:
+#   journalctl -b -t niri-session
+# Stop if the niri RPM changes the line.
+niri_session_file=/usr/share/wayland-sessions/niri.desktop
+grep -qx 'Exec=niri-session' "${niri_session_file}"
+sed -i 's|^Exec=niri-session$|Exec=systemd-cat -t niri-session niri-session|' "${niri_session_file}"
+grep -qx 'Exec=systemd-cat -t niri-session niri-session' "${niri_session_file}"
+test -x /usr/bin/systemd-cat
 echo "::endgroup::"
 
 echo "::group:: Mask grub-boot-success.timer"
