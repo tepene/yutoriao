@@ -63,7 +63,7 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Privacy      | The shell sends no HTTP requests (`offline_mode = true`)                                                                        |
 | Applications | Flatpak (Flathub) and Homebrew. Firefox is the Flatpak, not the RPM.                                                            |
 | Backup       | Pika Backup (BorgBackup) for the home folder, to a USB disk or a server                                                         |
-| Containers   | Podman, toolbox and Docker CE                                                                                                   |
+| Containers   | Podman, toolbox and Docker CE. distrobox from Homebrew                                                                          |
 | VMs          | libvirt with QEMU                                                                                                               |
 
 The `yutoriao` command runs the system tasks of YutoriAo, for example `yutoriao update`. Run
