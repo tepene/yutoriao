@@ -165,14 +165,28 @@ echo "::group:: Install the Noctalia greeter and starship"
 # The greeter and starship are not in the Fedora repositories. They come from
 # the Terra repository. starship recommends a Nerd Font, which the build does
 # not install (weak dependencies are off).
-# The terra-release package is installed without a GPG check, as the upstream docs show.
-# All other Terra packages are installed with the GPG key from terra-release.
+#
+# The Terra key is pinned in build/keys/. dnf checks terra-release and
+# terra-gpg-keys with this key, so no Terra package is installed without a
+# signature check. The upstream docs use --nogpgcheck for terra-release.
+# terra-gpg-keys then installs the same key for the repository file, and the
+# build checks that the two keys are the same.
+# Terra 45 key, fingerprint C2AC 0212 4AF1 14F0 8659 2E3C 8DDE 7D14 C1C2 3D8C.
+# Checked in December 2026: the same file is in the terra-gpg-keys package and
+# in https://github.com/terrapkg/packages (anda/terra/gpg-keys/).
+# Terra has one key for each Fedora release. If the key changes or Fedora
+# gets a new version, the build stops here. Then check the new key from the
+# two sources and replace the file and the checksum.
 # 90-cleanup.sh disables the Terra repositories at the end of the build.
-# TODO: Replace the unverified terra-release install with a pinned key, if Terra publishes one.
 fedora_version="$(rpm -E %fedora)"
-dnf5 install -y --nogpgcheck \
+terra_key="/ctx/build/keys/RPM-GPG-KEY-terra${fedora_version}"
+echo "411e0c66b22a3f3d79651c05b13c0dbcd9edd72f6839e5e33d1fd5e1c6248f7b  ${terra_key}" | sha256sum --check
+dnf5 install -y \
   --repofrompath "terra,https://repos.fyralabs.com/terra${fedora_version}" \
+  --setopt=terra.gpgcheck=1 \
+  --setopt="terra.gpgkey=file://${terra_key}" \
   terra-release
+cmp "${terra_key}" "/etc/pki/rpm-gpg/RPM-GPG-KEY-terra${fedora_version}"
 dnf5 install -y noctalia-greeter starship
 dnf5 config-manager setopt 'terra*.enabled=0'
 test -x /usr/bin/starship

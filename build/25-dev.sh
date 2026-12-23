@@ -17,17 +17,28 @@ echo "::group:: Install Docker CE"
 
 # Docker CE from the upstream repository, as on Bluefin-dx. Podman stays the
 # rootless default. Docker is for tools that need it (kind, devcontainers).
-# 90-cleanup.sh also disables docker-ce.repo and checks the enabled repositories.
-dnf5 config-manager addrepo \
-  --from-repofile=https://download.docker.com/linux/fedora/docker-ce.repo
+#
+# The repository is added only for this dnf5 command, with the same baseurl as
+# https://download.docker.com/linux/fedora/docker-ce.repo. The build does not
+# use that file, so it cannot change gpgcheck or the key. The Docker key is
+# pinned in build/keys/docker-ce.gpg, fingerprint
+# 060A 61C5 1B55 8A7F 742B 77AA C52F EB6B 621E 9F35. Checked in December 2026:
+# the Docker install docs for Fedora give the same fingerprint.
+# If Docker changes its key, the build stops. Then check the new key and
+# replace the file and the checksum.
+docker_key=/ctx/build/keys/docker-ce.gpg
+echo "e6c650e0700b1bf4868b693b30761b926844befc8a0acb7ac0dd9b1faf1b7423  ${docker_key}" | sha256sum --check
+# shellcheck disable=SC2016 # dnf5 replaces $releasever and $basearch
 dnf5 install -y \
+  --repofrompath 'docker-ce-stable,https://download.docker.com/linux/fedora/$releasever/$basearch/stable' \
+  --setopt=docker-ce-stable.gpgcheck=1 \
+  --setopt="docker-ce-stable.gpgkey=file://${docker_key}" \
   docker-ce \
   docker-ce-cli \
   containerd.io \
   docker-buildx-plugin \
   docker-compose-plugin \
   docker-ce-rootless-extras
-dnf5 config-manager setopt 'docker-ce-*.enabled=0'
 
 echo "::endgroup::"
 

@@ -15,7 +15,7 @@ step, so a change in one script does not rebuild the layers of the scripts befor
 | `40-signature-policy.sh` | Add the cosign public key and a signature policy, so that installed systems accept only signed YutoriAo images                                                                                                                                                                              |
 | `80-initramfs.sh`        | Build the initramfs again with the dracut config of the image (TPM2 and FIDO2 disk unlock, boot graphic)                                                                                                                                                                                    |
 | `90-cleanup.sh`          | Reset build-only dnf options, disable third-party repositories, check the enabled repositories, remove build leftovers                                                                                                                                                                      |
-| `copr-helpers.sh`        | Helper: install packages from a COPR without leaving the COPR enabled                                                                                                                                                                                                                       |
+| `copr-helpers.sh`        | Helper: install packages from a COPR with a pinned key, without a repository file                                                                                                                                                                                                           |
 
 ## Rules
 
@@ -24,5 +24,8 @@ step, so a change in one script does not rebuild the layers of the scripts befor
 - Weak dependencies are off for the whole build. Add a package explicitly if you need it.
 - Disable each third-party repository after its packages are installed. `90-cleanup.sh` stops
   the build if an unexpected repository stays enabled.
+- Never install a package with `--nogpgcheck`. Each third-party repository has a pinned GPG key
+  in `keys/` (Terra, Docker CE, COPR). The build checks the key file and adds the repository
+  only for one `dnf5` command. If a key changes, the build stops.
 - The build context is mounted at `/ctx`. The Homebrew integration files are at `/ctx/oci/brew`,
   the common files at `/ctx/oci/common`.
