@@ -37,6 +37,9 @@ echo "::group:: Install base packages"
 # bolt: authorize Thunderbolt and USB4 docks
 # fastfetch: system information in the terminal. The config is
 #   /etc/xdg/fastfetch/config.jsonc (30-workarounds.sh).
+# ddcutil: Noctalia uses it to set the brightness of external monitors over
+#   DDC/CI (enable_ddcutil in 10-yutoriao.toml). The package brings the udev
+#   rule for /dev/i2c-* and loads i2c-dev at boot, the same as in Bluefin.
 dnf5 install -y \
   just \
   gum \
@@ -50,7 +53,8 @@ dnf5 install -y \
   fprintd \
   fprintd-pam \
   bolt \
-  fastfetch
+  fastfetch \
+  ddcutil
 
 echo "::endgroup::"
 

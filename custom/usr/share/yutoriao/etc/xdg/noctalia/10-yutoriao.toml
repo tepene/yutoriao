@@ -51,6 +51,13 @@ theme_mode_changed = "/usr/libexec/yutoriao-wallpaper-mode"
 [lockscreen]
 enabled = true
 
+# Brightness of external monitors over DDC/CI with ddcutil (18-base.sh).
+# This only turns on the discovery. The laptop screen keeps the kernel
+# backlight, because the default backend "auto" prefers it.
+# https://docs.noctalia.dev/noctalia/v5.8.0/services/brightness
+[brightness]
+enable_ddcutil = true
+
 # Idle: lock after 10 minutes, screens off after 11 minutes, suspend after
 # 15 minutes on battery or 60 minutes on external power.
 # Apps that play video or audio can stop the idle timer (idle inhibit).
