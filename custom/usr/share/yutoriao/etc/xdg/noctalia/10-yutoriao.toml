@@ -4,12 +4,15 @@
 # Reference: https://github.com/noctalia-dev/noctalia/blob/main/example.toml
 
 [shell]
-offline_mode        = true    # block all outgoing HTTP from the shell
+# Online: weather, album art and the plugin store work. The user can turn on
+# Offline Mode in Settings. Offline Mode blocks the HTTP requests of the shell
+# and of plugins, but not the git updates of plugin sources ([plugins]).
+offline_mode        = false
 telemetry_enabled   = false   # no anonymous startup ping
 polkit_agent        = true    # the image has no other polkit agent
 
 # Colors come from the default wallpaper. Noctalia builds the palette locally,
-# so this works with offline_mode = true.
+# so this also works in Offline Mode.
 # The user switches between light and dark in the control center. The
 # wallpaper follows (see [hooks]).
 # https://github.com/noctalia-dev/noctalia/blob/main/docs/user/theming/index.mdx
@@ -25,7 +28,7 @@ terminal_colors  = "standard"   # keep red and green recognizable in diffs and e
 [theme.templates]
 enable_builtin_templates   = true
 builtin_ids                = ["niri", "ghostty", "gtk3", "gtk4", "btop"]
-enable_community_templates = false   # offline_mode = true blocks them anyway
+enable_community_templates = false   # downloaded templates; the user can turn them on
 
 # Wallpaper pairs for light and dark mode, links made by 20-desktop.sh.
 # The picker shows the folder of the active mode. In the "auto" mode, Noctalia
@@ -50,6 +53,27 @@ theme_mode_changed = "/usr/libexec/yutoriao-wallpaper-mode"
 
 [lockscreen]
 enabled = true
+
+# Plugins: only the official source is on, and only it updates automatically
+# (on startup and every 6 hours). Plugins are not sandboxed, so community and
+# custom sources stay off. The user can turn on "community" or add sources in
+# Settings → Plugins. A [[plugins.source]] list replaces the built-in list, so
+# both built-in sources are listed here.
+# https://docs.noctalia.dev/noctalia/v5.8.0/plugins
+[plugins]
+auto_update = "official"
+
+[[plugins.source]]
+name     = "official"
+kind     = "git"
+location = "https://github.com/noctalia-dev/official-plugins"
+enabled  = true
+
+[[plugins.source]]
+name     = "community"
+kind     = "git"
+location = "https://github.com/noctalia-dev/community-plugins"
+enabled  = false
 
 # Brightness of external monitors over DDC/CI with ddcutil (18-base.sh).
 # This only turns on the discovery. The laptop screen keeps the kernel

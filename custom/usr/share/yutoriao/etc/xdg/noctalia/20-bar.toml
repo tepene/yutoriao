@@ -19,7 +19,7 @@ open_near_click_session        = true
 [control_center]
 sidebar         = "compact"
 sidebar_section = "none"
-hidden_tabs     = ["weather"]   # offline_mode = true blocks weather data
+hidden_tabs     = ["weather"]   # hidden by default; the user can show it in Settings
 
 [bar]
 order = ["default"]
