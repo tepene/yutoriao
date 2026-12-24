@@ -43,29 +43,29 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 
 ## What Is in the Image
 
-| Area         | Content                                                                                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Base         | Fedora Atomic `base-atomic` with [projectbluefin/common](https://github.com/projectbluefin/common): udev rules, Flathub                                                  |
-| Updates      | [uupd](https://github.com/ublue-os/uupd): the image, Flatpaks and Homebrew                                                                                               |
-| Hardware     | Printing (CUPS), YubiKey and FIDO keys, Thunderbolt docks (bolt), power profiles (tuned-ppd), monitor settings (nwg-displays), brightness of external monitors (ddcutil) |
-| Disk unlock  | TPM2, FIDO2 key or recovery key for an encrypted disk (see below)                                                                                                        |
-| Sign-in      | Fingerprint and FIDO2 keys for sudo and system prompts, fingerprint for the lock screen (see below)                                                                      |
-| Codecs       | Fedora (`ffmpeg-free`). Flatpak apps bring their own codecs.                                                                                                             |
-| Desktop      | [niri](https://github.com/niri-wm/niri) (scrollable tiling) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell                                          |
-| Shortcuts    | `Super+Shift+/` shows the important keys. `Super+Ctrl+/` searches all keys. Both are also in the app menu (`Super+Space`)                                                |
-| Idle         | Lock after 10 minutes, screens off after 11, suspend after 15 on battery or 60 on power                                                                                  |
-| Boot         | Boot graphic with ゆとり青 (Plymouth). Press Esc to see the boot messages.                                                                                                   |
-| Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter), with the logo 青                                                                        |
-| Files        | Nautilus, also the file chooser in Flatpak apps                                                                                                                          |
-| Terminal     | Ghostty with the [starship](https://starship.rs) prompt in bash (Pure preset), fastfetch. zoxide (`z`) from Homebrew                                                     |
-| VPN          | OpenVPN, OpenConnect (AnyConnect and more), IPsec, L2TP, Fortinet, SSTP, WireGuard. Set up in `nm-connection-editor`                                                     |
-| Theme        | Colors from the wallpaper, applied to niri, Ghostty, GTK and btop                                                                                                        |
-| Wallpapers   | Fedora and GNOME, each in a light and a dark version. Light mode by default. The wallpaper follows the mode.                                                             |
-| Privacy      | The shell sends no HTTP requests (`offline_mode = true`)                                                                                                                 |
-| Applications | Flatpak (Flathub) and Homebrew. Firefox is the Flatpak, not the RPM.                                                                                                     |
-| Backup       | Pika Backup (BorgBackup) for the home folder, to a USB disk or a server                                                                                                  |
-| Containers   | Podman, toolbox and Docker CE. distrobox from Homebrew                                                                                                                   |
-| VMs          | libvirt with QEMU                                                                                                                                                        |
+| Area         | Content                                                                                                                                                                                                                          |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base         | Fedora Atomic `base-atomic` with [projectbluefin/common](https://github.com/projectbluefin/common): udev rules, Flathub                                                                                                          |
+| Updates      | [uupd](https://github.com/ublue-os/uupd): the image, Flatpaks and Homebrew                                                                                                                                                       |
+| Hardware     | Printing (CUPS), YubiKey, FIDO and smart card keys, ZSA keyboards, Logitech devices (OpenLogi), Thunderbolt docks (bolt), power profiles (tuned-ppd), monitor settings (nwg-displays), brightness of external monitors (ddcutil) |
+| Disk unlock  | TPM2, FIDO2 key or recovery key for an encrypted disk (see below)                                                                                                                                                                |
+| Sign-in      | Fingerprint and FIDO2 keys for sudo and system prompts, fingerprint for the lock screen (see below)                                                                                                                              |
+| Codecs       | Fedora (`ffmpeg-free`). Flatpak apps bring their own codecs.                                                                                                                                                                     |
+| Desktop      | [niri](https://github.com/niri-wm/niri) (scrollable tiling) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell                                                                                                  |
+| Shortcuts    | `Super+Shift+/` shows the important keys. `Super+Ctrl+/` searches all keys. Both are also in the app menu (`Super+Space`)                                                                                                        |
+| Idle         | Lock after 10 minutes, screens off after 11, suspend after 15 on battery or 60 on power                                                                                                                                          |
+| Boot         | Boot graphic with ゆとり青 (Plymouth). Press Esc to see the boot messages.                                                                                                                                                           |
+| Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter), with the logo 青                                                                                                                                |
+| Files        | Nautilus, also the file chooser in Flatpak apps                                                                                                                                                                                  |
+| Terminal     | Ghostty with the [starship](https://starship.rs) prompt in bash (Pure preset), fastfetch. zoxide (`z`) from Homebrew                                                                                                             |
+| VPN          | OpenVPN, OpenConnect (AnyConnect and more), IPsec, L2TP, Fortinet, SSTP, WireGuard. Set up in `nm-connection-editor`                                                                                                             |
+| Theme        | Colors from the wallpaper, applied to niri, Ghostty, GTK and btop                                                                                                                                                                |
+| Wallpapers   | Fedora and GNOME, each in a light and a dark version. Light mode by default. The wallpaper follows the mode.                                                                                                                     |
+| Privacy      | The shell sends no HTTP requests (`offline_mode = true`)                                                                                                                                                                         |
+| Applications | Flatpak (Flathub) and Homebrew. Firefox is the Flatpak, not the RPM.                                                                                                                                                             |
+| Backup       | Pika Backup (BorgBackup) for the home folder, to a USB disk or a server                                                                                                                                                          |
+| Containers   | Podman, toolbox and Docker CE. distrobox from Homebrew                                                                                                                                                                           |
+| VMs          | libvirt with QEMU                                                                                                                                                                                                                |
 
 The `yutoriao` command runs the system tasks of YutoriAo, for example `yutoriao update`. Run
 `yutoriao` without arguments to see all commands. Tab completion works in bash, fish and zsh.

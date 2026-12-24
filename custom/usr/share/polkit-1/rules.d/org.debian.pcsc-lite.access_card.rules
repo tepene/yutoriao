@@ -1,0 +1,21 @@
+// Copied unchanged (below this header) from Bluefin, Apache-2.0:
+// https://github.com/ublue-os/bluefin (system_files/shared/usr/share/polkit-1/rules.d/)
+// SHA-256 of the upstream file: 17554ba6c1ecde6322082dc0244312eee7e97195d8fa4008a35df6757d558a5c
+// For OpenPGP and PIV smart cards (gpg, SSH with a card key). FIDO2 does not need it.
+
+// allow members of the wheel group to access gpg cards via pcscd service
+// this is needed for access to yubikey devices
+// installation details from https://github.com/drduh/YubiKey-Guide/issues/376
+
+polkit.addRule(function(action, subject) {
+        if (action.id == "org.debian.pcsc-lite.access_card" &&
+                subject.isInGroup("wheel")) {
+                return polkit.Result.YES;
+        }
+});
+polkit.addRule(function(action, subject) {
+        if (action.id == "org.debian.pcsc-lite.access_pcsc" &&
+                subject.isInGroup("wheel")) {
+                return polkit.Result.YES;
+        }
+});

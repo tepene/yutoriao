@@ -1,0 +1,7 @@
+# ZSA keyboards with the vendor ID 3297 (Voyager, Moonlander): give the session
+# user read and write access to the hidraw devices, for Keymapp and for Oryx live
+# training in the browser.
+# 50-zsa.rules from projectbluefin/common uses GROUP="plugdev", but Fedora has no
+# plugdev group, so udev ignores that part. uaccess needs no group. The file name
+# must sort before 73-seat-late.rules, which applies the uaccess tag.
+KERNEL=="hidraw*", ATTRS{idVendor}=="3297", TAG+="uaccess"
