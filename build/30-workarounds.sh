@@ -5,6 +5,8 @@
 ###############################################################################
 # - greetd and niri do not read XDG_CONFIG_DIRS. Link their system config
 #   locations in /etc to the read-only YutoriAo defaults in /usr.
+# - The build empties /var. Check that the greetd home is /var/lib/greetd,
+#   which a YutoriAo tmpfiles rule makes at boot.
 # - niri-session prints to VT1 after the login. Send its output to the journal.
 # - Fedora's grub-boot-success.timer cannot work on bootc. Mask it.
 ###############################################################################
@@ -30,6 +32,12 @@ fastfetch --config /etc/xdg/fastfetch/config.jsonc --pipe >/dev/null
 # Bash reads only /etc/profile.d. The link lets an image update change the file.
 ln -sf /usr/share/yutoriao/etc/profile.d/yutoriao-shell.sh /etc/profile.d/yutoriao-shell.sh
 
+echo "::endgroup::"
+
+echo "::group:: Check the home directory of the greetd user"
+# custom/usr/lib/tmpfiles.d/yutoriao-greetd.conf makes /var/lib/greetd at boot.
+# Stop if the greetd package changes the home directory of its user.
+grep -Eq '^u[[:space:]]+greetd[[:space:]].*[[:space:]]/var/lib/greetd[[:space:]]*$' /usr/lib/sysusers.d/greetd.conf
 echo "::endgroup::"
 
 echo "::group:: Send the niri-session output to the journal"
