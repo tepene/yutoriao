@@ -191,6 +191,31 @@ dnf5 install -y noctalia-greeter starship
 dnf5 config-manager setopt 'terra*.enabled=0'
 test -x /usr/bin/starship
 
+# The prompt in the Nix box (/usr/libexec/yutoriao-nix): the default prompt
+# with the Nix logo (Nerd Font U+F313) instead of "⬢ [nix]". The container
+# module shows only in a container, and only the Nix box uses this file.
+# Ghostty has a built-in Nerd Font for the logo. starship.toml must not have
+# a [container] section, because TOML does not permit a table two times.
+if grep -q '^\[container\]' /usr/share/yutoriao/starship.toml; then
+  echo "starship.toml has a [container] section. Change the Nix box prompt." >&2
+  exit 1
+fi
+# "\uf313" is a TOML escape, so the build locale has no effect.
+{
+  cat /usr/share/yutoriao/starship.toml
+  cat <<'EOF'
+
+# Nix box: added by build/20-desktop.sh
+[container]
+format = "[\uf313 ]($style)"
+style = "bold blue"
+EOF
+} >/usr/share/yutoriao/starship-nix.toml
+# starship ignores a file with a TOML error and uses its defaults, without an
+# error. Thus make sure that starship reads the new style.
+nix_prompt="$(STARSHIP_CONFIG=/usr/share/yutoriao/starship-nix.toml starship print-config container)"
+grep -q '^style = "bold blue"$' <<<"${nix_prompt}"
+
 echo "::endgroup::"
 
 echo "::group:: Wallpapers"
@@ -317,5 +342,8 @@ systemctl --global enable app-com.mitchellh.ghostty.service
 #     Without the socket, the daemon starts later without the password and
 #     makes a keyring with a separate password.
 systemctl --global enable gnome-keyring-daemon.socket
+# Weekly cleanup of the Nix store (yutoriao nix-setup). Without the store
+# folder, the service does not start.
+systemctl --global enable yutoriao-nix-gc.timer
 
 echo "::endgroup::"

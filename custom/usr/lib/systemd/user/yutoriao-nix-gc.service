@@ -1,0 +1,19 @@
+# Clean the Nix store and the Nix cache of the user (yutoriao-nix gc).
+# yutoriao-nix-gc.timer starts it one time each week.
+#
+# Without "yutoriao nix-setup", the store folder does not exist, and systemd
+# skips the start (no error). If the box is missing, yutoriao-nix does
+# nothing, and it does not make a new box.
+[Unit]
+Description=Clean the Nix store and the Nix cache
+Documentation=file:///usr/libexec/yutoriao-nix
+ConditionPathIsDirectory=%h/.local/share/yutoriao/nix
+# A laptop on battery does not clean. Persistent= in the timer starts the
+# next run later.
+ConditionACPower=true
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/yutoriao-nix gc
+Nice=19
+IOSchedulingClass=idle

@@ -1,0 +1,13 @@
+# Start yutoriao-nix-gc.service one time each week. build/20-desktop.sh
+# enables the timer for all users (systemctl --global enable).
+[Unit]
+Description=Clean the Nix store and the Nix cache each week
+
+[Timer]
+OnCalendar=weekly
+# If the computer was off at the time, start after the next login.
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

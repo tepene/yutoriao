@@ -24,7 +24,8 @@ custom/just/
 ├── 00-main.just         # The default recipe (the list). Must stay first.
 ├── custom-apps.just     # Brewfiles and Flatpaks
 ├── custom-security.just # Fingerprint, FIDO2 keys and disk unlock
-└── custom-system.just   # Updates, firmware, logs, dev groups and maintenance
+├── custom-system.just   # Updates, firmware, logs, dev groups and maintenance
+└── nix.just             # Nix packages from a distrobox (/usr/libexec/yutoriao-nix)
 ```
 
 All files go into one file, so each recipe name can be used only one time. `mise run lint`
@@ -42,7 +43,7 @@ command-name:
 ```
 
 - Put the description on the line directly before the recipe (or before its attributes).
-- Use a group: `Apps`, `Maintenance`, `Security` or `System`.
+- Use a group: `Apps`, `Maintenance`, `Nix`, `Security` or `System`.
 - Use lowercase names with hyphens and a verb prefix: `install-`, `configure-`, `setup-`,
   `remove-`, `toggle-`, `check-`.
 - Use a bash shebang for scripts with more than one line.
@@ -56,6 +57,7 @@ the [build scripts](../../build/README.md). At runtime, use:
 
 - **Brewfiles:** add a recipe for a Brewfile in [`custom/brew/`](../brew/)
 - **Flatpak:** for GUI applications
+- **Nix:** `yutoriao nix-install` (packages from nixpkgs, in the distrobox `nix`)
 - **Containers:** toolbox or distrobox for development environments
 
 ## Test Your Commands

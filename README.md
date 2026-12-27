@@ -38,7 +38,7 @@ graphics. It uses the Fedora Atomic Desktops base `base-atomic` and the shared f
 [Project Bluefin](https://github.com/projectbluefin/common) for automatic updates and hardware
 support. It adds niri and Noctalia as a calm tiling desktop.
 
-Applications and developer tools come from Flatpak and Homebrew where possible. The image
+Applications and developer tools come from Flatpak, Homebrew and Nix where possible. The image
 contains only what needs root: hardware support, the desktop, Docker and virtualization.
 
 ## What Is in the Image
@@ -62,13 +62,59 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Theme        | Colors from the wallpaper, applied to niri, Ghostty, GTK and btop                                                                                                                                                                |
 | Wallpapers   | Fedora and GNOME, each in a light and a dark version. Light mode by default. The wallpaper follows the mode.                                                                                                                     |
 | Privacy      | No telemetry. Only official Noctalia plugins, with automatic updates. Offline Mode is a choice in Settings.                                                                                                                      |
-| Applications | Flatpak (Flathub) and Homebrew. Firefox is the Flatpak, not the RPM.                                                                                                                                                             |
+| Applications | Flatpak (Flathub), Homebrew and Nix (see below). Firefox is the Flatpak, not the RPM.                                                                                                                                            |
 | Backup       | Pika Backup (BorgBackup) for the home folder, to a USB disk or a server                                                                                                                                                          |
 | Containers   | Podman, toolbox and Docker CE. distrobox from Homebrew                                                                                                                                                                           |
 | VMs          | libvirt with QEMU                                                                                                                                                                                                                |
 
 The `yutoriao` command runs the system tasks of YutoriAo, for example `yutoriao update`. Run
 `yutoriao` without arguments to see all commands. Tab completion works in bash, fish and zsh.
+
+## Nix Packages
+
+Nix gives access to nixpkgs, the largest software repository. Nix runs in a distrobox, so the
+image does not change. The `nix` command, the installed tools, the GUI apps and the Tab
+completion work on the host.
+
+```bash
+yutoriao nix-setup            # one time: make the box "nix"
+yutoriao nix-install ripgrep  # install a package, then use "rg" on the host
+nix shell nixpkgs#cowsay      # a tool for one session only
+yutoriao nix-gpu-setup        # one time, for GUI apps: GPU through nixGL
+yutoriao nix-upgrade          # update the box and the packages, clean the store
+```
+
+Which source to use:
+
+| Use case                                                     | Source   |
+| ------------------------------------------------------------ | -------- |
+| Desktop GUI apps                                             | Flatpak  |
+| Common CLI tools                                             | Homebrew |
+| Language runtimes per project                                | mise     |
+| Project environments with system libraries                   | Nix      |
+| Tools for one use only, software that the others do not have | Nix      |
+
+How it works:
+
+- The store is in `~/.local/share/yutoriao/nix`. It stays when you make the box again. It can
+  use some GB, and Nix can download it again. Exclude this folder from your backup, for
+  example in the exclude list of Pika Backup.
+- Cleanup: each week, `yutoriao-nix-gc.timer` deletes profile versions older than 30 days
+  and the unused store paths. It also deletes the Nix cache (`~/.cache/nix`) when the cache
+  is larger than 1 GiB. The timer does not run on battery. If the free disk space drops below
+  10 GiB while Nix downloads, Nix deletes unused store paths until 20 GiB are free. Installed
+  packages stay. `nix-store --gc --print-roots` shows what keeps paths in the store, for
+  example old `result` links of `nix build`.
+- `yutoriao nix-sync` writes a wrapper in `~/.local/bin` for each installed tool, a desktop
+  file for each GUI app, and the completion files. `yutoriao nix-install`, `nix-remove`,
+  `nix-upgrade` and `nix profile add|remove|upgrade` run it automatically.
+- In the box, host commands (for example `podman`) work too.
+- A shell in the box (for example `nix shell`) has the prompt of the host, with the Nix logo in
+  front. If you have your own `~/.config/starship.toml`, the box uses it.
+- Each start takes about 0.2 s longer. The first start after a reboot takes some seconds,
+  because the box starts.
+- GUI apps from nixpkgs do not use the Fedora GPU drivers. `yutoriao nix-gpu-setup` installs
+  nixGL, and the desktop files then start the apps with nixGL.
 
 ## Hardware Authentication
 

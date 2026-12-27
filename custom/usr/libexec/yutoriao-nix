@@ -1,0 +1,650 @@
+#!/usr/bin/bash
+#
+# Nix packages from a distrobox, usable from the host.
+#
+# Nix runs in the distrobox "nix" (fedora-toolbox, same Fedora version as the
+# image). The store is in ~/.local/share/yutoriao/nix on the host, and the box sees
+# it as /nix. Thus the store and the profile stay when the box is made again.
+#
+# Callers:
+#   - The yutoriao recipes in custom/just/nix.just.
+#   - The wrappers in ~/.local/bin and the exported desktop files ("run").
+#   - The nix wrapper in ~/.local/bin ("nix").
+# The subcommands that start with "box-" run in the box. The host part calls
+# them through the host file system in the box (/run/host).
+#
+# This script does not use distrobox-export:
+#   - If the box is missing, distrobox-enter asks to make a new box. Without a
+#     terminal, it makes one without a question. "run" stops with a message.
+#   - distrobox-export does not find the icons in ~/.nix-profile.
+
+set -euo pipefail
+shopt -s nullglob
+
+readonly BOX=nix
+readonly SELF=/usr/libexec/yutoriao-nix
+readonly SELF_IN_BOX="/run/host${SELF}"
+readonly MARKER='# yutoriao-nix'
+readonly DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
+readonly STATE_HOME="${XDG_STATE_HOME:-${HOME}/.local/state}"
+readonly STORE_DIR="${DATA_HOME}/yutoriao/nix"
+readonly BIN_DIR="${HOME}/.local/bin"
+readonly APP_DIR="${DATA_HOME}/applications"
+readonly ICON_DIR="${DATA_HOME}/icons"
+readonly BASH_COMP_DIR="${DATA_HOME}/bash-completion/completions"
+readonly FISH_COMP_DIR="${DATA_HOME}/fish/vendor_completions.d"
+readonly MANIFEST="${STATE_HOME}/yutoriao/nix.list"
+readonly PROFILE="${HOME}/.nix-profile"
+readonly HOST_BIN=/usr/local/lib/host-bin
+readonly PACKAGES=(nix-core nix-system nix-filesystem nix-legacy busybox fontconfig bash-completion)
+readonly NIXGL_FLAKE=github:nix-community/nixGL
+# Host commands of Nix with a wrapper in ~/.local/bin.
+readonly NIX_COMMANDS=(nix nix-shell nix-store)
+# The download cache of Nix. "nix store gc" does not clean it.
+readonly NIX_CACHE="${XDG_CACHE_HOME:-${HOME}/.cache}/nix"
+readonly CACHE_LIMIT_MIB=1024
+# The block of yutoriao-nix in the nix.conf of the box.
+readonly CONF_BEGIN='# BEGIN yutoriao-nix'
+readonly CONF_END='# END yutoriao-nix'
+
+# Files that box-sync writes. box-sync saves the list in the manifest.
+EXPORTED=()
+NEW_ICON=""
+
+msg() { printf '%s\n' "$*"; }
+warn() { printf 'yutoriao-nix: %s\n' "$*" >&2; }
+die() {
+  warn "$*"
+  exit 1
+}
+
+usage() {
+  cat <<EOF
+Usage: ${SELF##*/} COMMAND
+
+Commands (the yutoriao recipes call these):
+  setup            Make the box (or repair it), then sync
+  gpu              Install nixGL, so that GUI apps use the GPU
+  install PKG...   Install packages from nixpkgs, then sync
+  remove PKG...    Remove packages, then sync
+  upgrade          Update the box and the packages, clean the store, then sync
+  gc               Clean the store and the cache (yutoriao-nix-gc.timer)
+  sync             Make the wrappers, desktop files and completion files again
+  uninstall        Remove the box and all exports
+  run CMD [ARG...] Run a command in the box (for wrappers and desktop files)
+  nix [ARG...]     Run nix in the box (for the nix wrapper)
+EOF
+}
+
+#######################################
+# Host helpers
+#######################################
+
+distrobox_bin() {
+  command -v distrobox 2>/dev/null || printf '%s' /home/linuxbrew/.linuxbrew/bin/distrobox
+}
+
+box_image() {
+  local version_id
+  version_id="$(sed -n 's/^VERSION_ID=//p' /etc/os-release | tr -d '"')"
+  printf 'registry.fedoraproject.org/fedora-toolbox:%s' "${version_id}"
+}
+
+box_exists() {
+  podman container exists "${BOX}" 2>/dev/null
+}
+
+# Stop with a message if the box is missing. Never let distrobox make a box.
+require_box() {
+  box_exists && return 0
+  local text="The nix box is missing or podman does not work. Run: yutoriao nix-setup"
+  warn "${text}"
+  if [[ ! -t 2 ]] && command -v notify-send >/dev/null; then
+    notify-send --app-name=YutoriAo "Nix" "${text}" || true
+  fi
+  exit 1
+}
+
+in_box() {
+  "$(distrobox_bin)" enter -n "${BOX}" -- "$@"
+}
+
+# Run a box-root-* subcommand as root in the box. sudo in the box needs no
+# password.
+box_root() {
+  in_box sudo bash "${SELF_IN_BOX}" "box-root-$1" "$(id -u):$(id -g)"
+}
+
+nix_in_box() {
+  in_box /usr/bin/nix "$@"
+}
+
+is_ours() {
+  [[ -f "$1" ]] && grep -qxF "${MARKER}" "$1"
+}
+
+# Remove the files of the last sync. Only files in the home directory.
+remove_manifest_files() {
+  [[ -f "${MANIFEST}" ]] || return 0
+  local file
+  while IFS= read -r file; do
+    [[ "${file}" == "${HOME}/"* ]] || continue
+    rm -f -- "${file}"
+  done <"${MANIFEST}"
+  rm -f -- "${MANIFEST}"
+}
+
+update_desktop_database() {
+  if command -v update-desktop-database >/dev/null && [[ -d "${APP_DIR}" ]]; then
+    update-desktop-database "${APP_DIR}" || true
+  fi
+}
+
+# The wrappers of the Nix commands. In the box, ~/.local/bin is also first in
+# PATH, so the wrappers run the box command directly there.
+write_host_commands() {
+  local cmd target host_line
+  mkdir -p "${BIN_DIR}"
+  for cmd in "${NIX_COMMANDS[@]}"; do
+    target="${BIN_DIR}/${cmd}"
+    if [[ -e "${target}" ]] && ! is_ours "${target}"; then
+      warn "${target} exists and is not from yutoriao. It stays as it is."
+      continue
+    fi
+    if [[ "${cmd}" == nix ]]; then
+      host_line="exec ${SELF} nix \"\$@\""
+    else
+      host_line="exec ${SELF} run /usr/bin/${cmd} \"\$@\""
+    fi
+    cat >"${target}" <<EOF
+#!/bin/sh
+${MARKER}
+if [ "\${CONTAINER_ID:-}" = "${BOX}" ]; then
+  exec /usr/bin/${cmd} "\$@"
+fi
+${host_line}
+EOF
+    chmod 755 "${target}"
+  done
+}
+
+# True if the nix arguments change the profile: "nix profile add|...".
+profile_changed() {
+  local arg seen_profile=0
+  for arg in "$@"; do
+    [[ "${arg}" == -* ]] && continue
+    if ((seen_profile)); then
+      case "${arg}" in
+        add | install | remove | upgrade | rollback) return 0 ;;
+        *) return 1 ;;
+      esac
+    fi
+    [[ "${arg}" == profile ]] || return 1
+    seen_profile=1
+  done
+  return 1
+}
+
+# "cowsay" becomes "nixpkgs#cowsay". A full installable stays as it is.
+installable() {
+  case "$1" in
+    *'#'* | *:* | /* | ./*) printf '%s' "$1" ;;
+    *) printf 'nixpkgs#%s' "$1" ;;
+  esac
+}
+
+#######################################
+# Host commands
+#######################################
+
+cmd_setup() {
+  local dbx image
+  dbx="$(distrobox_bin)"
+  [[ -x "${dbx}" ]] || die "distrobox is missing. Install it with: brew install distrobox"
+  mkdir -p "${STORE_DIR}"
+  if box_exists; then
+    msg "The box ${BOX} exists. Repairing it..."
+  else
+    image="$(box_image)"
+    msg "Making the box ${BOX} from ${image}..."
+    "${dbx}" create --yes --name "${BOX}" --image "${image}" --volume "${STORE_DIR}:/nix"
+  fi
+  box_root setup
+  write_host_commands
+  cmd_sync
+  msg "Done. Install a package with: yutoriao nix-install PKG"
+}
+
+has_nixgl() {
+  grep -q '"nixGL"' <<<"$(nix_in_box profile list --json)"
+}
+
+# nixGL needs --impure (it reads the host drivers at evaluation time) and the
+# same nixpkgs as the apps (--override-input). The profile does not keep the
+# override, so "nix profile upgrade" cannot update nixGL.
+add_nixgl() {
+  nix_in_box profile add --impure "${NIXGL_FLAKE}" --override-input nixpkgs nixpkgs
+}
+
+cmd_gpu() {
+  require_box
+  if has_nixgl; then
+    msg "nixGL is already installed."
+  else
+    add_nixgl
+  fi
+  cmd_sync
+}
+
+cmd_install() {
+  require_box
+  local pkg
+  local -a installables=()
+  for pkg in "$@"; do
+    installables+=("$(installable "${pkg}")")
+  done
+  nix_in_box profile add "${installables[@]}"
+  cmd_sync
+}
+
+cmd_remove() {
+  require_box
+  nix_in_box profile remove "$@"
+  cmd_sync
+}
+
+cmd_upgrade() {
+  require_box
+  local want have
+  want="$(box_image)"
+  have="$(podman container inspect --format '{{.ImageName}}' "${BOX}")"
+  if [[ "${have}" != "${want}" ]]; then
+    msg "The box uses ${have}, but the image is on ${want}."
+    if gum confirm "Make the box again with ${want}? The store and the packages stay."; then
+      "$(distrobox_bin)" rm --force "${BOX}"
+      cmd_setup
+    fi
+  fi
+  msg "Updating the box..."
+  box_root upgrade
+  msg "Updating the Nix packages..."
+  # Remove nixGL first and add it again after the upgrade (see add_nixgl).
+  local with_nixgl=0
+  if has_nixgl; then
+    with_nixgl=1
+    nix_in_box profile remove nixGL
+  fi
+  nix_in_box profile upgrade --all
+  if ((with_nixgl)); then
+    add_nixgl || warn "nixGL is not installed again. Run: yutoriao nix-gpu-setup"
+  fi
+  clean_store
+  cmd_sync
+}
+
+# Old profile versions keep old packages in the store. Thus delete the
+# versions that are older than 30 days, then the unused store paths.
+clean_store() {
+  msg "Cleaning the store (rollback stays possible for 30 days)..."
+  nix_in_box profile wipe-history --older-than 30d
+  nix_in_box store gc
+  clean_cache
+}
+
+# The cache has downloads (for example nixpkgs) and evaluation results. Nix
+# downloads again what it needs.
+clean_cache() {
+  [[ -d "${NIX_CACHE}" ]] || return 0
+  local size_mib
+  size_mib="$(du -sm -- "${NIX_CACHE}" | cut -f1)"
+  if ((size_mib > CACHE_LIMIT_MIB)); then
+    msg "Deleting the Nix cache (${size_mib} MiB, more than ${CACHE_LIMIT_MIB} MiB)..."
+    rm -rf -- "${NIX_CACHE}"
+  else
+    msg "The Nix cache uses ${size_mib} MiB."
+  fi
+}
+
+# For yutoriao-nix-gc.timer. The service starts only if the store exists. If
+# the box is missing, do nothing: distrobox-enter would make a new box
+# without a question, because the timer has no terminal.
+cmd_gc() {
+  if ! box_exists; then
+    msg "The box ${BOX} is missing. Nothing to clean."
+    return 0
+  fi
+  clean_store
+}
+
+cmd_sync() {
+  require_box
+  local with_fish=0
+  command -v fish >/dev/null && with_fish=1
+  box_root host-bin
+  in_box bash "${SELF_IN_BOX}" box-sync "${with_fish}"
+  update_desktop_database
+}
+
+cmd_uninstall() {
+  local cmd
+  remove_manifest_files
+  for cmd in "${NIX_COMMANDS[@]}"; do
+    is_ours "${BIN_DIR}/${cmd}" && rm -f -- "${BIN_DIR:?}/${cmd}"
+  done
+  update_desktop_database
+  if box_exists; then
+    "$(distrobox_bin)" rm --force "${BOX}"
+  fi
+  msg "The box and the exports are removed."
+  if gum confirm "Also delete the store and the profile (${STORE_DIR}, ${STATE_HOME}/nix, ~/.nix-profile, ~/.cache/nix)?"; then
+    # The store has read-only files and folders. Some folders can belong to
+    # root of the box (a sub-UID on the host). "podman unshare" runs in the
+    # user namespace of the box, where the user can change these folders.
+    if [[ -d "${STORE_DIR}" ]]; then
+      podman unshare chmod -R u+w "${STORE_DIR}"
+      podman unshare rm -rf -- "${STORE_DIR}"
+      rmdir --ignore-fail-on-non-empty "${STORE_DIR%/*}"
+    fi
+    rm -rf -- "${STATE_HOME:?}/nix" "${NIX_CACHE:?}"
+    rm -f -- "${PROFILE}"
+    msg "The store and the profile are deleted."
+  fi
+}
+
+# For the wrappers and desktop files: check the box, then run the command.
+cmd_run() {
+  require_box
+  exec "$(distrobox_bin)" enter -n "${BOX}" -- "$@"
+}
+
+# For the nix wrapper: sync after a change of the profile.
+cmd_nix() {
+  require_box
+  local status=0
+  nix_in_box "$@" || status=$?
+  if ((status == 0)) && profile_changed "$@"; then
+    cmd_sync >/dev/null || warn "The sync failed. Run: yutoriao nix-sync"
+  fi
+  return "${status}"
+}
+
+#######################################
+# Box commands (they run in the box)
+#######################################
+
+require_in_box() {
+  [[ -e /run/.containerenv ]] || die "This command runs only in the box."
+}
+
+# The RPM nix-system gives /nix/store, /nix/var/nix and /nix/var/log/nix/drvs
+# to root, also on each update. Nix in the box runs as the user, so the user
+# must own these folders. The store paths already belong to the user, so the
+# store contents need no change. /nix/var is small.
+fix_owner() {
+  mkdir -p /nix/store /nix/var/nix /nix/var/log/nix/drvs
+  chown "$1" /nix /nix/store
+  chown -R "$1" /nix/var
+}
+
+cmd_box_root_setup() {
+  require_in_box
+  dnf install -y "${PACKAGES[@]}"
+  fix_owner "$1"
+  # Fonts of the host, for the GUI apps.
+  cat >/etc/fonts/local.conf <<'EOF'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <dir>/run/host/usr/share/fonts</dir>
+</fontconfig>
+EOF
+  fc-cache -f >/dev/null
+  # Host commands at the end of PATH: box commands win.
+  cat >/etc/profile.d/zz-yutoriao-host-bin.sh <<EOF
+case ":\${PATH}:" in
+  *:${HOST_BIN}:*) ;;
+  *) export PATH="\${PATH}:${HOST_BIN}" ;;
+esac
+EOF
+  # Completion data of the host commands (for example podman ps --<Tab>).
+  cat >/etc/profile.d/zz-yutoriao-host-data.sh <<'EOF'
+case ":${XDG_DATA_DIRS:-}:" in
+  *:/run/host/usr/share:*) ;;
+  *) export XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:/run/host/usr/share" ;;
+esac
+EOF
+  setup_prompt
+  setup_nix_conf
+}
+
+# Our settings in the nix.conf of the box, in one block. A new run replaces
+# the block. The RPM marks the file as %config(noreplace), so dnf keeps it.
+#   - min-free and max-free: if the free space drops below 10 GiB while Nix
+#     downloads or builds, Nix deletes unused store paths until 20 GiB are
+#     free. The store is on the disk of the home directory.
+setup_nix_conf() {
+  local conf=/etc/nix/nix.conf
+  sed -i "/^${CONF_BEGIN}\$/,/^${CONF_END}\$/d" "${conf}"
+  cat >>"${conf}" <<EOF
+${CONF_BEGIN}
+min-free = 10G
+max-free = 20G
+${CONF_END}
+EOF
+}
+
+# The prompt of the host in the box (bash only), with the Nix logo. Without
+# this, the box shows the distrobox prompt "📦[user@nix ~]$".
+#   - starship: the binary of the host works in the box. The link in
+#     /usr/local/bin runs it directly, without distrobox-host-exec, and
+#     box-root-host-bin skips the name.
+#   - starship-nix.toml: the default prompt of the host with the Nix logo
+#     (build/20-desktop.sh). The host exports STARSHIP_CONFIG with the host
+#     path of the default prompt, which the box does not have. A config of the
+#     user stays.
+#   - zoxide (Homebrew): the binary needs the loader in
+#     /home/linuxbrew/.linuxbrew/lib. The box has no /home/linuxbrew, thus the
+#     link. The host-bin link of zoxide would make each prompt slow.
+setup_prompt() {
+  ln -sfn /run/host/usr/bin/starship /usr/local/bin/starship
+  if [[ ! -e /home/linuxbrew && ! -L /home/linuxbrew ]]; then
+    ln -s /run/host/var/home/linuxbrew /home/linuxbrew
+  fi
+  cat >/etc/profile.d/zz-yutoriao-shell.sh <<'EOF'
+# yutoriao-nix: the prompt of the host, with the Nix logo.
+if [ -n "${BASH_VERSION:-}" ]; then
+  case $- in
+    *i*)
+      if [ ! -e "${HOME}/.config/starship.toml" ]; then
+        case "${STARSHIP_CONFIG:-}" in
+          "" | /usr/share/yutoriao/starship.toml)
+            export STARSHIP_CONFIG=/run/host/usr/share/yutoriao/starship-nix.toml
+            ;;
+        esac
+      fi
+      if [ -x /usr/local/bin/starship ]; then
+        eval "$(/usr/local/bin/starship init bash)"
+      fi
+      if [ -x /home/linuxbrew/.linuxbrew/bin/zoxide ]; then
+        eval "$(/home/linuxbrew/.linuxbrew/bin/zoxide init bash)"
+      fi
+      ;;
+  esac
+fi
+EOF
+}
+
+cmd_box_root_upgrade() {
+  require_in_box
+  dnf upgrade -y
+  fix_owner "$1"
+}
+
+# One link to distrobox-host-exec for each host command that the box does not
+# have. distrobox-host-exec runs the host command with the name of the link.
+cmd_box_root_host_bin() {
+  require_in_box
+  local file name count=0
+  rm -rf "${HOST_BIN}"
+  mkdir -p "${HOST_BIN}"
+  for file in /run/host/usr/bin/* /run/host/var/home/linuxbrew/.linuxbrew/bin/*; do
+    name="${file##*/}"
+    if [[ -e "/usr/bin/${name}" || -e "/usr/sbin/${name}" || -e "/usr/local/bin/${name}" ]]; then
+      continue
+    fi
+    ln -s /usr/bin/distrobox-host-exec "${HOST_BIN}/${name}"
+    count=$((count + 1))
+  done
+  msg "Host commands in the box: ${count}"
+}
+
+# Copy a file to the host, if no other file has this name.
+copy_out() {
+  local src="$1" dst="$2"
+  [[ -e "${dst}" || -L "${dst}" ]] && return 0
+  mkdir -p "${dst%/*}"
+  cp -L -- "${src}" "${dst}"
+  chmod u+w "${dst}"
+  EXPORTED+=("${dst}")
+}
+
+export_bins() {
+  local file name target
+  mkdir -p "${BIN_DIR}"
+  for file in "${PROFILE}/bin/"*; do
+    name="${file##*/}"
+    case "${name}" in
+      nix | nix-shell | nix-store | nixGL* | nixVulkan*) continue ;;
+    esac
+    if [[ ! "${name}" =~ ^[A-Za-z0-9._+-]+$ ]]; then
+      warn "Skipped ${name}: the name has special characters."
+      continue
+    fi
+    target="${BIN_DIR}/${name}"
+    if [[ -e "${target}" || -L "${target}" ]]; then
+      warn "Skipped ${name}: ${target} exists and is not from yutoriao."
+      continue
+    fi
+    cat >"${target}" <<EOF
+#!/bin/sh
+${MARKER}
+if [ "\${CONTAINER_ID:-}" = "${BOX}" ]; then
+  exec "\${HOME}/.nix-profile/bin/${name}" "\$@"
+fi
+exec ${SELF} run "\${HOME}/.nix-profile/bin/${name}" "\$@"
+EOF
+    chmod 755 "${target}"
+    EXPORTED+=("${target}")
+  done
+}
+
+# Copy the icon of a desktop file. Sets NEW_ICON if the Icon= value must
+# change. No subshell: copy_out adds to EXPORTED.
+export_icon() {
+  local icon="$1" file
+  NEW_ICON=""
+  [[ -n "${icon}" ]] || return 0
+  if [[ "${icon}" == /* ]]; then
+    if [[ -e "${icon}" ]]; then
+      copy_out "${icon}" "${ICON_DIR}/${icon##*/}"
+      NEW_ICON="${ICON_DIR}/${icon##*/}"
+    fi
+    return 0
+  fi
+  while IFS= read -r -d '' file; do
+    copy_out "${file}" "${ICON_DIR}/${file#"${PROFILE}/share/icons/"}"
+  done < <(find -L "${PROFILE}/share/icons" -name "${icon}.*" -print0 2>/dev/null)
+  # The icon specification also looks for a file directly in ~/.local/share/icons.
+  for file in "${PROFILE}/share/pixmaps/${icon}".*; do
+    copy_out "${file}" "${ICON_DIR}/${file##*/}"
+  done
+}
+
+export_apps() {
+  local desktop target prefix
+  prefix="${SELF} run"
+  if [[ -x "${PROFILE}/bin/nixGL" ]]; then
+    prefix="${prefix} ${PROFILE}/bin/nixGL"
+  fi
+  mkdir -p "${APP_DIR}"
+  for desktop in "${PROFILE}/share/applications/"*.desktop; do
+    target="${APP_DIR}/${BOX}-${desktop##*/}"
+    if [[ -e "${target}" || -L "${target}" ]]; then
+      warn "Skipped ${desktop##*/}: ${target} exists and is not from yutoriao."
+      continue
+    fi
+    {
+      printf '%s\n' "${MARKER}"
+      sed -e "s|^Exec=|Exec=${prefix} |" -e '/^TryExec=/d' -e '/^DBusActivatable=/d' "${desktop}"
+    } >"${target}"
+    EXPORTED+=("${target}")
+    export_icon "$(sed -n 's/^Icon=//p' "${desktop}" | head -n 1)"
+    if [[ -n "${NEW_ICON}" ]]; then
+      sed -i "s|^Icon=.*|Icon=${NEW_ICON}|" "${target}"
+    fi
+  done
+}
+
+export_completions() {
+  local with_fish="$1" file
+  for file in /usr/share/bash-completion/completions/nix \
+    "${PROFILE}/share/bash-completion/completions/"*; do
+    copy_out "${file}" "${BASH_COMP_DIR}/${file##*/}"
+  done
+  if ((with_fish)); then
+    for file in /usr/share/fish/vendor_completions.d/nix.fish \
+      "${PROFILE}/share/fish/vendor_completions.d/"*; do
+      copy_out "${file}" "${FISH_COMP_DIR}/${file##*/}"
+    done
+  fi
+}
+
+cmd_box_sync() {
+  require_in_box
+  remove_manifest_files
+  export_bins
+  export_apps
+  export_completions "${1:-0}"
+  mkdir -p "${MANIFEST%/*}"
+  if ((${#EXPORTED[@]})); then
+    printf '%s\n' "${EXPORTED[@]}" >"${MANIFEST}"
+  fi
+  msg "Exported files: ${#EXPORTED[@]}"
+}
+
+main() {
+  local command="${1:-}"
+  [[ $# -gt 0 ]] && shift
+  case "${command}" in
+    setup) cmd_setup ;;
+    gpu) cmd_gpu ;;
+    install)
+      [[ $# -gt 0 ]] || die "Give one or more packages."
+      cmd_install "$@"
+      ;;
+    remove)
+      [[ $# -gt 0 ]] || die "Give one or more packages."
+      cmd_remove "$@"
+      ;;
+    upgrade) cmd_upgrade ;;
+    gc) cmd_gc ;;
+    sync) cmd_sync ;;
+    uninstall) cmd_uninstall ;;
+    run)
+      [[ $# -gt 0 ]] || die "Give a command."
+      cmd_run "$@"
+      ;;
+    nix) cmd_nix "$@" ;;
+    box-sync) cmd_box_sync "$@" ;;
+    box-root-setup) cmd_box_root_setup "$@" ;;
+    box-root-upgrade) cmd_box_root_upgrade "$@" ;;
+    box-root-host-bin) cmd_box_root_host_bin ;;
+    -h | --help | help) usage ;;
+    *)
+      usage >&2
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"
