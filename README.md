@@ -54,8 +54,8 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 | Desktop      | [niri](https://github.com/niri-wm/niri) (scrollable tiling) with the [Noctalia](https://github.com/noctalia-dev/noctalia) shell                                                                                                  |
 | Shortcuts    | `Super+Shift+/` shows the important keys. `Super+Ctrl+/` searches all keys. Both are also in the app menu (`Super+Space`)                                                                                                        |
 | Idle         | Lock after 10 minutes, screens off after 11, suspend after 15 on battery or 60 on power                                                                                                                                          |
-| Boot         | Boot graphic with ゆとり青 (Plymouth). Press Esc to see the boot messages.                                                                                                                                                           |
-| Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter), with the logo 青                                                                                                                                |
+| Boot         | Boot graphic with ゆとり青 (Plymouth). Press Esc to see the boot messages.                                                                                                                                                       |
+| Login        | greetd with [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter), with the logo 青                                                                                                                               |
 | Files        | Nautilus, also the file chooser in Flatpak apps                                                                                                                                                                                  |
 | Terminal     | Ghostty with the [starship](https://starship.rs) prompt in bash (Pure preset), fastfetch. zoxide (`z`) from Homebrew                                                                                                             |
 | VPN          | OpenVPN, OpenConnect (AnyConnect and more), IPsec, L2TP, Fortinet, SSTP, WireGuard. Set up in `nm-connection-editor`                                                                                                             |
@@ -69,6 +69,27 @@ contains only what needs root: hardware support, the desktop, Docker and virtual
 
 The `yutoriao` command runs the system tasks of YutoriAo, for example `yutoriao update`. Run
 `yutoriao` without arguments to see all commands. Tab completion works in bash, fish and zsh.
+
+## Lock Screen
+
+The lock screen shows the blurred wallpaper with a clock and the date on the first monitor. The
+date follows the date format of the system (`LC_TIME`). The built-in laptop screen (`eDP-1`)
+gets a compact login box. Other monitors get the default login box of Noctalia.
+
+To change the layout, open Settings → Lock Screen → Toggle Editor. You can move widgets, add
+widgets and change the login box on each monitor.
+
+You can also add widgets in a file in `~/.config/noctalia/`. Then also add each widget to
+`widget_order` in `[lockscreen_widgets]`, with the widgets of the image. Noctalia ignores
+widgets that are not in this list. The editor does this automatically.
+
+At the first start, Noctalia saves the layout in `~/.local/state/noctalia/settings.toml`. Later
+image updates do not change a saved layout. To go back to the image layout:
+
+1. Log out.
+2. Delete `~/.local/state/noctalia/settings.toml`. This also resets all other changes from the
+   Settings window.
+3. Log in.
 
 ## Nix Packages
 
@@ -97,16 +118,16 @@ Which source to use:
 How it works:
 
 - The store is in `~/.local/share/yutoriao/nix`. It stays when you make the box again. It can
-  use some GB, and Nix can download it again. Exclude this folder from your backup, for
-  example in the exclude list of Pika Backup.
-- Cleanup: each week, `yutoriao-nix-gc.timer` deletes profile versions older than 30 days
-  and the unused store paths. It also deletes the Nix cache (`~/.cache/nix`) when the cache
-  is larger than 1 GiB. The timer does not run on battery. If the free disk space drops below
-  10 GiB while Nix downloads, Nix deletes unused store paths until 20 GiB are free. Installed
-  packages stay. `nix-store --gc --print-roots` shows what keeps paths in the store, for
-  example old `result` links of `nix build`.
-- `yutoriao nix-sync` writes a wrapper in `~/.local/bin` for each installed tool, a desktop
-  file for each GUI app, and the completion files. `yutoriao nix-install`, `nix-remove`,
+  use some GB, and Nix can download it again. Exclude this folder from your backup, for example
+  in the exclude list of Pika Backup.
+- Cleanup: each week, `yutoriao-nix-gc.timer` deletes profile versions older than 30 days and
+  the unused store paths. It also deletes the Nix cache (`~/.cache/nix`) when the cache is
+  larger than 1 GiB. The timer does not run on battery. If the free disk space drops below 10
+  GiB while Nix downloads, Nix deletes unused store paths until 20 GiB are free. Installed
+  packages stay. `nix-store --gc --print-roots` shows what keeps paths in the store, for example
+  old `result` links of `nix build`.
+- `yutoriao nix-sync` writes a wrapper in `~/.local/bin` for each installed tool, a desktop file
+  for each GUI app, and the completion files. `yutoriao nix-install`, `nix-remove`,
   `nix-upgrade` and `nix profile add|remove|upgrade` run it automatically.
 - In the box, host commands (for example `podman`) work too.
 - A shell in the box (for example `nix shell`) has the prompt of the host, with the Nix logo in

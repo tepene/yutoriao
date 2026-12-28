@@ -51,8 +51,87 @@ path = "/usr/share/backgrounds/yutoriao/light/waves.png"
 [hooks]
 theme_mode_changed = "/usr/libexec/yutoriao-wallpaper-mode"
 
+# Lock screen: a stronger blur and tint, a fade transition, a clock, a date and
+# a compact login box. The user changes the layout in Settings → Lock Screen →
+# Toggle Editor. Noctalia saves the full widget layout in
+# ~/.local/state/noctalia/settings.toml at the first start, so later changes
+# here do not reach users who already have a saved layout.
+# https://docs.noctalia.dev/noctalia/v5.8.0/lockscreen
 [lockscreen]
-enabled = true
+enabled             = true
+blur_intensity      = 0.7
+tint_intensity      = 0.45
+tint_color          = "surface"
+transition          = ["fade"]
+transition_duration = 500
+
+# Clock and date have no output: Noctalia puts them on the first monitor and
+# saves its name. placement_* is the reference monitor size: Noctalia scales
+# cx and cy to the real monitor. Box sizes do not scale.
+# widget_order is the full widget list. Noctalia adds a default login box for
+# each monitor without one.
+# https://docs.noctalia.dev/noctalia/v5.8.0/lockscreen/widgets
+[lockscreen_widgets]
+enabled      = true
+widget_order = ["yutoriao-clock", "yutoriao-date", "lockscreen-login-box@eDP-1"]
+
+[lockscreen_widgets.widget.yutoriao-clock]
+type             = "clock"
+cx               = 960.0
+cy               = 302.0
+box_width        = 364.0
+box_height       = 140.0
+placement_width  = 1920.0
+placement_height = 1080.0
+
+[lockscreen_widgets.widget.yutoriao-clock.settings]
+format      = "{:%H:%M}"
+center_text = true
+color       = "on_surface"
+background  = false
+shadow      = true
+
+# %x is the date in the order of LC_TIME.
+[lockscreen_widgets.widget.yutoriao-date]
+type             = "clock"
+cx               = 960.0
+cy               = 407.0
+box_width        = 360.0
+box_height       = 30.0
+placement_width  = 1920.0
+placement_height = 1080.0
+
+[lockscreen_widgets.widget.yutoriao-date.settings]
+format      = "{:%A, %x}"
+center_text = true
+color       = "on_surface_variant"
+background  = false
+shadow      = true
+
+# A login box needs a monitor name, so only the built-in laptop screen (eDP-1)
+# gets the compact box. Other monitors get the default login box. A box for a
+# monitor that is not connected stays inactive.
+[lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+type             = "login_box"
+output           = "eDP-1"
+cx               = 960.0
+cy               = 842.0
+placement_width  = 1920.0
+placement_height = 1080.0
+
+[lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+layout               = "compact"
+background_color     = "surface"
+background_opacity   = 0.45
+background_radius    = 28.0
+input_opacity        = 0.35
+input_radius         = 22.0
+center_password_text = true
+show_password_reveal = false
+show_login_button    = false
+show_keyboard_layout = false
+show_unlock_hint     = true
+show_caps_lock       = true
 
 # Plugins: only the official source is on, and only it updates automatically
 # (on startup and every 6 hours). Plugins are not sandboxed, so community and
