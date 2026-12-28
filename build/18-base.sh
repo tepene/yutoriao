@@ -40,6 +40,9 @@ echo "::group:: Install base packages"
 # ddcutil: Noctalia uses it to set the brightness of external monitors over
 #   DDC/CI (enable_ddcutil in 10-yutoriao.toml). The package brings the udev
 #   rule for /dev/i2c-* and loads i2c-dev at boot, the same as in Bluefin.
+# libva-intel-media-driver: video decoding on Intel GPUs (VA-API) in host
+#   programs. The AMD drivers are in mesa-dri-drivers, which replaces
+#   mesa-va-drivers. Flatpak apps get their drivers from the Flatpak runtime.
 dnf5 install -y \
   just \
   gum \
@@ -54,7 +57,8 @@ dnf5 install -y \
   fprintd-pam \
   bolt \
   fastfetch \
-  ddcutil
+  ddcutil \
+  libva-intel-media-driver
 
 echo "::endgroup::"
 
