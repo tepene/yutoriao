@@ -1,0 +1,17 @@
+{
+    "checks": {
+        "hardware": {
+            "enable": true,
+            "bat-min-percent": 20,
+            "cpu-max-percent": 50,
+            "mem-max-percent": 90,
+            "net-max-bytes": 700000
+        }
+    },
+    "modules": {
+        "distrobox": {
+            "disable": false,
+            "binary-path": "/home/linuxbrew/.linuxbrew/bin/distrobox"
+        }
+    }
+}

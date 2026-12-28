@@ -32,6 +32,10 @@ fastfetch --config /etc/xdg/fastfetch/config.jsonc --pipe >/dev/null
 # Bash reads only /etc/profile.d. The link lets an image update change the file.
 ln -sf /usr/share/yutoriao/etc/profile.d/yutoriao-shell.sh /etc/profile.d/yutoriao-shell.sh
 
+# uupd reads /etc/uupd/config.json. The link replaces the file of common
+# (05-common.sh), which turns off the distrobox updates. See 18-base.sh.
+ln -sf /usr/share/yutoriao/etc/uupd/config.json /etc/uupd/config.json
+
 echo "::endgroup::"
 
 echo "::group:: Check the home directory of the greetd user"

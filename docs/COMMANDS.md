@@ -12,7 +12,7 @@ The `yutoriao` command runs the system tasks of YutoriAo. Each task is a recipe 
 
 | Command                      | What it does                                                                                                                                                                               | Use it when                                                                        |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `yutoriao update`            | Downloads and stages the newest system image (`bootc upgrade`). Then it updates the Flatpaks and the Homebrew packages. It stops if an automatic update runs or if layered packages exist. | You want the updates now and do not want to wait for the automatic update.         |
+| `yutoriao update`            | Downloads and stages the newest system image (`bootc upgrade`). Then it updates the Flatpaks, Homebrew and distroboxes. It stops if an automatic update runs or if layered packages exist. | You want the updates now and do not want to wait for the automatic update.         |
 | `yutoriao upgrade`           | The same as `yutoriao update` (an alias).                                                                                                                                                  | You type `upgrade` from habit.                                                     |
 | `yutoriao update-and-reboot` | Runs `yutoriao update`, then asks if it can reboot.                                                                                                                                        | You want to update and start the new image in one step.                            |
 | `yutoriao clean-containers`  | Deletes all unused Podman containers, images and volumes (`podman system prune -af`, `podman volume prune -f`).                                                                            | The disk is full of old container images. CAUTION: unused volumes are deleted too. |
@@ -54,6 +54,10 @@ The store is in `~/.local/share/yutoriao/nix`. Refer to "Nix Packages" in the RE
 The cleanup also runs without a command: each week, `yutoriao-nix-gc.timer` (a systemd user
 timer) does the same cleanup as `yutoriao nix-upgrade`. It also deletes `~/.cache/nix` when the
 cache is larger than 1 GiB. To see the last run: `journalctl --user -u yutoriao-nix-gc.service`.
+
+The automatic update (uupd) and `yutoriao update` also update the packages in the box. They do not
+change the Fedora version of the box. For a new Fedora version and for nixGL, run
+`yutoriao nix-upgrade`.
 
 ## Security: Login and sudo
 

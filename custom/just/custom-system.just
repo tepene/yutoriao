@@ -10,7 +10,7 @@
 ## The copy was made one time. When Renovate updates common, compare these
 ## recipes with the new upstream files.
 
-# Update the system image, the Flatpaks and the Homebrew packages
+# Update the system image, the Flatpaks, the Homebrew packages and the distroboxes
 [group('Maintenance')]
 update:
     #!/usr/bin/bash
@@ -57,6 +57,10 @@ update:
     if [[ -O /home/linuxbrew/.linuxbrew/bin/brew ]]; then
         # brew upgrade also runs brew update if necessary
         /home/linuxbrew/.linuxbrew/bin/brew upgrade
+    fi
+    # Update the packages in all distroboxes of the user, the same as uupd
+    if [[ -x /home/linuxbrew/.linuxbrew/bin/distrobox ]]; then
+        /home/linuxbrew/.linuxbrew/bin/distrobox upgrade --all
     fi
 
 alias upgrade := update

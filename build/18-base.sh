@@ -100,8 +100,10 @@ echo "::endgroup::"
 
 echo "::group:: Install uupd"
 # https://github.com/ublue-os/uupd
-# uupd updates the image, Flatpaks, Homebrew and Distrobox. The units and
-# /etc/uupd/config.json come from common (05-common.sh).
+# uupd updates the image, Flatpaks, Homebrew and the distroboxes. The units come
+# from the uupd RPM. Common turns off the distrobox updates, so
+# YutoriAo turns them on again with its own file: /etc/uupd/config.json links
+# to /usr/share/yutoriao/etc/uupd/config.json (30-workarounds.sh).
 copr_install_isolated "ublue-os/packages" uupd
 echo "::endgroup::"
 
