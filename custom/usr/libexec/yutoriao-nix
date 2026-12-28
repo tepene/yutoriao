@@ -482,6 +482,9 @@ cmd_box_root_upgrade() {
 
 # One link to distrobox-host-exec for each host command that the box does not
 # have. distrobox-host-exec runs the host command with the name of the link.
+# A name can be in /usr/bin and in Homebrew (for example aserver from ALSA).
+# Then the name gets one link only. distrobox-host-exec finds the command
+# with the PATH of the host, so the order of the folders has no effect.
 cmd_box_root_host_bin() {
   require_in_box
   local file name count=0
@@ -490,6 +493,9 @@ cmd_box_root_host_bin() {
   for file in /run/host/usr/bin/* /run/host/var/home/linuxbrew/.linuxbrew/bin/*; do
     name="${file##*/}"
     if [[ -e "/usr/bin/${name}" || -e "/usr/sbin/${name}" || -e "/usr/local/bin/${name}" ]]; then
+      continue
+    fi
+    if [[ -L "${HOST_BIN}/${name}" ]]; then
       continue
     fi
     ln -s /usr/bin/distrobox-host-exec "${HOST_BIN}/${name}"
