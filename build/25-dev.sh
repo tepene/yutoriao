@@ -47,7 +47,15 @@ echo "::group:: Install libvirt and QEMU"
 # The modular libvirt daemons for local VMs only. The meta package
 # libvirt-daemon-kvm would also add the storage and network drivers for
 # iSCSI, RBD, ZFS and others.
+#
+# virt-install (virt-install, virt-xml) and virt-manager, as in bluefin-dx.
+# The mise tasks vm and iso:vm use them. RPMs, not the Flatpak: the Flatpak
+# cannot read files outside the XDG folders, for example an ISO in ~/Code.
+# GTK 3 and PyGObject are already in the image (20-desktop.sh), so
+# virt-manager adds only gtk-vnc2, spice-gtk3, vte291 and libvirt-glib.
 dnf5 install -y \
+  virt-install \
+  virt-manager \
   libvirt-client \
   libvirt-daemon-config-network \
   libvirt-daemon-driver-network \
