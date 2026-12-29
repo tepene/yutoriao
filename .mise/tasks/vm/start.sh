@@ -31,6 +31,9 @@ err() {
 #   systemd.gpt_auto=0: the bcvk disk has no /boot partition, so systemd
 #     puts an automount on /boot. ostree cannot remount it, and updates and
 #     switches get lost at the reboot.
+#   rhgb quiet: show the Plymouth boot graphic. The image has no kargs.d file
+#     for them. Anaconda adds them at an ISO install, and a rebase keeps them
+#     from the old system. bcvk does not use Anaconda, so add them here.
 # Globals:
 #   IMAGE, VM_NAME, VM_DISK_SIZE, VM_MEMORY, VM_CPUS
 #######################################
@@ -46,6 +49,8 @@ create_vm() {
     --graphical-console \
     --karg systemd.wants=sshd.service \
     --karg systemd.gpt_auto=0 \
+    --karg rhgb \
+    --karg quiet \
     "${IMAGE}"
 }
 
