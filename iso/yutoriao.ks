@@ -1,8 +1,8 @@
 # The kickstart of the YutoriAo installer ISO (mise run iso:build).
 #
 # Anaconda, the Fedora installer, installs the image from the registry. This
-# file has no lines for the disk, the user, the keyboard or the time zone, so
-# Anaconda asks for them on its usual screens. The disk preset is in
+# file has no lines for the disk, the user or the keyboard, and the timezone
+# line has no time zone, so Anaconda asks for them on its usual screens. The disk preset is in
 # updates/etc/anaconda/conf.d/90-yutoriao.conf.
 #
 # ostreecontainer, not the newer bootc command: in Fedora 44, the bootc command
@@ -16,6 +16,12 @@
 # iso:build replaces the image reference with ISO_IMAGE.
 
 ostreecontainer --url=ghcr.io/tepene/yutoriao:stable --no-signature-verification
+
+# The hardware clock (RTC) keeps UTC. Without a kickstart, Anaconda sets UTC if
+# it finds no Windows. With a kickstart, Anaconda does not do this check and
+# sets local time. The line has no time zone, so Anaconda still asks for it.
+# https://github.com/rhinstaller/anaconda/blob/main/pyanaconda/timezone.py
+timezone --utc
 
 %post --erroronfail
 bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ghcr.io/tepene/yutoriao:stable
