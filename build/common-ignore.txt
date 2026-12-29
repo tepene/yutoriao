@@ -1,0 +1,133 @@
+# Files from projectbluefin/common (system_files/shared) that YutoriAo does not
+# use. 05-common.sh does not copy them. If common adds a file that is not in
+# this list and not in common-allowlist.txt, the build stops. Then examine the
+# new file and add it to one of the two lists.
+#
+# Format: one absolute path or bash glob pattern in each line. "*" also matches
+# "/". Lines that start with # are comments.
+
+# ujust and its recipes. YutoriAo has its own command, yutoriao (custom/just/).
+/usr/bin/ujust
+/usr/share/bash-completion/completions/ujust
+/usr/share/fish/vendor_completions.d/ujust.fish
+/usr/share/zsh/site-functions/_ujust
+/usr/share/ublue-os/just/*
+
+# Documentation for AI agents and the Goose config of Bluefin.
+/usr/share/ublue-os/agent/*
+/usr/share/ublue-os/goose/*
+
+# ChairLift and Bluefin Report: GUI apps of Bluefin.
+/usr/bin/chairlift-helper
+/usr/libexec/bootc-update-stage
+/usr/share/chairlift/*
+/usr/share/applications/io.projectbluefin.*
+/usr/share/icons/hicolor/*/apps/io.projectbluefin.*
+/usr/share/polkit-1/actions/io.projectbluefin.chairlift.*
+/usr/share/glib-2.0/schemas/io.projectbluefin.chairlift.*
+
+# Flatpark: an extra Flatpak remote. YutoriAo uses only Flathub.
+/usr/share/flatpak/flatpark.filter
+/usr/share/flatpak/remotes.d/flatpark.flatpakrepo
+/usr/lib/systemd/system/flatpark-filter-copy.*
+
+# countme: a daily count of Bluefin systems.
+/usr/libexec/projectbluefin-countme
+/usr/lib/systemd/system/projectbluefin-countme.*
+/usr/lib/systemd/system/timers.target.wants/projectbluefin-countme.timer
+/usr/lib/systemd/system-preset/03-projectbluefin-countme.preset
+
+# Image information for ujust, ChairLift and countme.
+/usr/bin/ublue-image-info.sh
+/usr/libexec/ublue-booted-image
+/usr/libexec/ublue-booted-image-sync
+/usr/libexec/ublue-image-repo
+/usr/lib/systemd/system/ublue-booted-image.service
+/usr/lib/systemd/system/multi-user.target.wants/ublue-booted-image.service
+/usr/lib/systemd/system-preset/04-ublue-booted-image.preset
+/usr/bin/ublue-firstboot-date
+/usr/lib/systemd/system/ublue-firstboot-date.*
+/usr/lib/systemd/system/multi-user.target.wants/ublue-firstboot-date.path
+/usr/lib/systemd/system-preset/05-ublue-firstboot-date.preset
+
+# uupd: the uupd RPM (18-base.sh) has these files. YutoriAo links its own
+# config.json (30-workarounds.sh) and enables the timers itself (18-base.sh).
+/etc/uupd/config.json
+/usr/lib/systemd/system/uupd.service
+/usr/lib/systemd/system/uupd-manual.service
+/usr/lib/systemd/system/uupd.timer
+/usr/share/polkit-1/rules.d/uupd.rules
+/usr/lib/systemd/system-preset/01-uupd.preset
+
+# Homebrew: the Brewfiles of Bluefin. YutoriAo has its own in custom/brew/.
+/usr/share/ublue-os/homebrew/*
+
+# Shell: banners, fastfetch, bling and the prompt of Bluefin.
+/usr/bin/uwelcome
+/etc/profile.d/uwelcome.sh
+/etc/uwelcome/*
+/usr/share/fish/vendor_conf.d/fish_greeting.fish
+/usr/bin/ublue-fastfetch
+/usr/bin/ublue-bling-fastfetch
+/etc/profile.d/ublue-fastfetch.sh
+/usr/share/fish/vendor_conf.d/ublue-fastfetch.fish
+/usr/bin/ublue-bling
+/usr/share/ublue-os/bling/*
+/usr/share/fish/vendor_conf.d/starship.fish
+/etc/profile.d/caffeinate.sh
+
+# YutoriAo has its own Ghostty config (10-overlay.sh) and its own pcsc-lite
+# polkit rule (custom/usr/share/polkit-1/rules.d/).
+/etc/skel/.config/ghostty/config.ghostty
+/usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules
+
+# Policy of Bluefin: passwordless "bootc upgrade" for wheel, weaker password
+# rules for GNOME Initial Setup, and geolocation through beacondb.
+/etc/sudoers.d/001-bootc
+/etc/security/pwquality.conf.d/10-pwquality.conf
+/etc/geoclue/conf.d/99-beacondb.conf
+
+# Setup hooks and OEM files: GNOME settings and Framework and ASUS setup.
+/usr/share/ublue-os/system-setup.hooks.d/*
+/usr/share/ublue-os/user-setup.hooks.d/*
+/usr/share/ublue-os/oem/*
+/usr/share/icons/hicolor/scalable/actions/ampere-logo-symbolic.svg
+/usr/share/icons/hicolor/scalable/actions/asus-rog-symbolic.svg
+/usr/share/icons/hicolor/scalable/actions/framework-logo-symbolic.svg
+/usr/share/color/icc/colord/framework*.icc
+
+# NVIDIA and old AMD GPUs (GCN 1 and 2). YutoriAo is for current Intel and AMD.
+/usr/lib/modprobe.d/zz-nvidia-suspend.conf
+/usr/lib/tmpfiles.d/nvidia-suspend.conf
+/usr/lib/modprobe.d/amd-legacy.conf
+
+# Audio tuning of Bluefin.
+/usr/share/pipewire/pipewire-pulse.conf.d/50-bluefin-bt-switch.conf
+/usr/share/wireplumber/wireplumber.conf.d/52-kingcome-disable-ir.conf
+
+# udev: Fedora has no plugdev and no nintendo_switch group, so udev ignores
+# these rules. The systemd FIDO rules and 70-yutoriao-zsa.rules give the access.
+/usr/lib/udev/rules.d/50-zsa.rules
+/usr/lib/udev/rules.d/70-u2f.rules
+/usr/lib/udev/rules.d/10-switch.rules
+
+# udev: systemd (60-fido-id.rules) also finds Titan keys.
+/usr/lib/udev/rules.d/70-titan-key.rules
+
+# udev: MODE="0666" gives access to all users.
+/usr/lib/udev/rules.d/60-arduino-mbed.rules
+/usr/lib/udev/rules.d/88-neutron_hifi_dac.rules
+
+# udev: uaccess on all hidraw devices (VIA), and Wooting keyboards.
+/usr/lib/udev/rules.d/70-viia.rules
+/usr/lib/udev/rules.d/70-wooting.rules
+
+# udev: game controllers and Steam.
+/usr/lib/udev/rules.d/71-*-gdu.rules
+/usr/lib/udev/rules.d/50-steam-horipad-controller.rules
+/usr/lib/udev/rules.d/71-uinput-dev-early-creation.rules
+
+# udev: rules for one specific device or board.
+/usr/lib/udev/rules.d/50-framework16.rules
+/usr/lib/udev/rules.d/60-amd-s2idle-fixes.rules
+/usr/lib/udev/rules.d/90-apple-superdrive.rules

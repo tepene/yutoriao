@@ -1,0 +1,55 @@
+# Files from projectbluefin/common (system_files/shared) that go into the image.
+# 05-common.sh copies only these files. If one of them is missing in common,
+# the build stops. common-ignore.txt has the files that YutoriAo does not use.
+#
+# Format: one absolute path in each line. Lines that start with # are comments.
+
+# Flatpak: install custom/flatpaks/*.preinstall and refresh the app data.
+/usr/lib/systemd/system/flatpak-preinstall.service
+/usr/lib/systemd/system/flatpak-appstream-refresh.service
+/usr/lib/systemd/system/flatpak-appstream-refresh.timer
+/usr/lib/systemd/system-preset/02-flatpak-appstream-refresh.preset
+
+# Homebrew: install /usr/share/ublue-os/homebrew/preinstall.d/default.Brewfile
+# for each user (10-overlay.sh).
+/usr/bin/brew-preinstall
+/usr/libexec/brew-preinstall
+/usr/lib/systemd/user/brew-preinstall.service
+/usr/lib/systemd/user-preset/01-brew-preinstall.preset
+
+# Setup services. brew-preinstall.service starts after ublue-user-setup.service.
+# YutoriAo does not ship hooks at this time.
+/usr/bin/ublue-system-setup
+/usr/bin/ublue-user-setup
+/usr/bin/ublue-privileged-setup
+/usr/lib/systemd/system/ublue-system-setup.service
+/usr/lib/systemd/user/ublue-user-setup.service
+/usr/lib/ublue/setup-services/hookrunner.sh
+/usr/lib/ublue/setup-services/libsetup.sh
+/usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy
+/usr/share/polkit-1/rules.d/20-privileged-user-setup.rules
+
+# TPM2 disk unlock. yutoriao toggle-tpm2 uses it.
+/usr/bin/luks-tpm2-autounlock
+
+# Container signature policy. 40-signature-policy.sh adds the YutoriAo entry.
+/etc/containers/policy.json
+/etc/containers/registries.d/projectbluefin.yaml
+/etc/containers/registries.d/quay.io-toolbx-images.yaml
+/etc/containers/registries.d/ublue-os.yaml
+/usr/lib/pki/containers/fulcio_v1.crt.pem
+/usr/lib/pki/containers/quay.io-toolbx-images.pub
+/usr/lib/pki/containers/rekor.pub
+/usr/lib/pki/containers/ublue-os-backup.pub
+/usr/lib/pki/containers/ublue-os.pub
+
+# uupd: the parts that the uupd RPM does not have. uupd runs only on AC power
+# (10-bluefin.conf). It starts after a resume and when AC power is connected.
+/usr/lib/systemd/system/uupd-resume.timer
+/usr/lib/systemd/system/uupd-on-ac.service
+/usr/lib/systemd/system/uupd.service.d/10-bluefin.conf
+/usr/lib/udev/rules.d/99-uupd-on-ac.rules
+
+# Hardware: USB network adapters (docks) and access to USB printers.
+/usr/lib/udev/rules.d/50-usb-realtek-net.rules
+/usr/lib/udev/rules.d/70-usb-printer-uaccess.rules

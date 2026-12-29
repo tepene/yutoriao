@@ -5,8 +5,8 @@
 # Noctalia. Renovate keeps the image digests below up to date.
 #
 # Build stages:
-#   1. common - Shared files of Project Bluefin and Aurora (uupd units,
-#               signature policy, udev rules). 05-common.sh copies them.
+#   1. common - Shared files of Project Bluefin. 05-common.sh copies only the
+#               files in build/common-allowlist.txt.
 #   2. brew   - Homebrew integration files from Universal Blue
 #   3. ctx    - Build scripts and custom files, mounted during the build
 #   4. main   - base-atomic with one RUN for each build script
