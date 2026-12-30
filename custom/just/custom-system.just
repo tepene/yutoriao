@@ -164,6 +164,39 @@ configure-dev-groups:
     # and keep the old groups until the user manager restarts.
     echo "Done. Reboot for the change to take effect."
 
+# Copy the YutoriAo user files (niri, Ghostty) to your home if they are missing
+[group('System')]
+setup-user-config:
+    #!/usr/bin/bash
+    set -euo pipefail
+    # /etc/skel applies only to new users. A user that existed before
+    # YutoriAo (for example after a rebase from Bluefin) does not have these
+    # files. Without ~/.config/niri/config.kdl, Noctalia cannot add its colors.
+    # The recipe copies a file only if it is missing. It never changes a file.
+    skel=/usr/share/yutoriao/etc/skel
+    copied=0
+    while IFS= read -r -d '' src; do
+        rel="${src#"${skel}"/}"
+        dest="${HOME}/${rel}"
+        if [[ -e "${dest}" || -L "${dest}" ]]; then
+            echo "Kept:   ~/${rel} (the file exists)"
+        else
+            install -D -m 0644 "${src}" "${dest}"
+            echo "Copied: ~/${rel}"
+            copied=1
+        fi
+    done < <(find "${skel}" -type f -print0 | LC_ALL=C sort -z)
+
+    niri_config="${HOME}/.config/niri/config.kdl"
+    if [[ -f "${niri_config}" ]] && ! grep -qF '/etc/niri/config.kdl' "${niri_config}"; then
+        echo "Note: ~/.config/niri/config.kdl does not include the YutoriAo settings."
+        echo "      To use them, add this line at the top of the file:"
+        echo '      include "/etc/niri/config.kdl"'
+    fi
+    if ((copied)); then
+        echo "Done. Log out and log in again, so that Noctalia adds its colors to these files."
+    fi
+
 # Clean up container images and volumes
 [group('Maintenance')]
 clean-containers:

@@ -26,6 +26,7 @@ The `yutoriao` command runs the system tasks of YutoriAo. Each task is a recipe 
 | `yutoriao logs-last-boot`        | Shows all journal messages of the boot before this one.                              | The system crashed or froze, and you look for the cause after the reboot.                         |
 | `yutoriao check-local-overrides` | Shows the files in `/etc` that are different from the image (`/usr/etc`).            | You want to know which system settings you changed, or why the system differs from a new install. |
 | `yutoriao configure-dev-groups`  | Adds your user to the `docker` and `libvirt` groups. A reboot is necessary after it. | You want to use Docker or virtual machines (libvirt) without `sudo`.                              |
+| `yutoriao setup-user-config`     | Copies the YutoriAo user files (`~/.config/niri/config.kdl`, `~/.config/ghostty/config`) to your home. It copies only missing files and never changes a file. | Your user existed before YutoriAo, for example after a rebase from Bluefin. Without these files, niri and Ghostty do not get the Noctalia colors. |
 
 ## Apps
 
