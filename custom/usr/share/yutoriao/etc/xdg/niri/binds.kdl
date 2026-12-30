@@ -20,7 +20,14 @@ binds {
     Mod+Ctrl+Slash hotkey-overlay-title="Search All Keyboard Shortcuts" { spawn "ghostty" "--title=Keyboard Shortcuts" "-e" "yutoriao-keybindings"; }
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
-    Mod+T hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
+    // The app keys start the default app of each type, not a fixed app. If you
+    // change a default app, the key follows.
+    //   - Terminal: xdg-terminal-exec reads xdg-terminals.list (Ghostty first).
+    //   - File manager and browser: the default handler from the MIME settings
+    //     (xdg-mime), started with gtk-launch.
+    Mod+T hotkey-overlay-title="Open a Terminal" { spawn "xdg-terminal-exec"; }
+    Mod+E hotkey-overlay-title="Open the File Manager" { spawn-sh r#"gtk-launch "$(xdg-mime query default inode/directory)""#; }
+    Mod+B hotkey-overlay-title="Open the Web Browser" { spawn-sh r#"gtk-launch "$(xdg-mime query default x-scheme-handler/https)""#; }
     Mod+Space hotkey-overlay-title="Run an Application: Noctalia" { spawn-sh "noctalia msg panel-toggle launcher"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: Noctalia" { spawn-sh "noctalia msg session lock"; }
 
