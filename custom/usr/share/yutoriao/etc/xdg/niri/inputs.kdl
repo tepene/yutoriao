@@ -18,8 +18,9 @@ input {
             // localectl set-x11-keymap.
         }
 
-        // Enable numlock on startup, omitting this setting disables it.
-        numlock
+        // YutoriAo: no numlock. On laptops whose keyboard has the Num Lock
+        // keys on top of the letter keys, numlock makes these keys type digits.
+        // numlock
     }
 
     // Next sections include libinput settings.
@@ -28,7 +29,9 @@ input {
     touchpad {
         // off
         tap
-        // dwt
+        // YutoriAo: disable the touchpad while you type, so that the palm does
+        // not move the cursor. Without this line, niri turns it off.
+        dwt
         // dwtp
         // drag false
         // drag-lock

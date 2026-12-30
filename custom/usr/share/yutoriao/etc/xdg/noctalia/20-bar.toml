@@ -127,13 +127,16 @@ show_label = false
 left = "panel-toggle control-center audio"
 
 # CPU icon only. A click opens btop, as in Omarchy.
+# --app-id gives the terminal window its own app-id (Ghostty: --class), so that
+# a niri window rule can match btop (window-rule.kdl). Without it, the window
+# has the app-id of Ghostty (com.mitchellh.ghostty).
 [widget.sysmon]
 stat          = "cpu_usage"
 visualization = "none"
 show_value    = false
 
 [widget.sysmon.actions]
-left = "exec xdg-terminal-exec btop"
+left = "exec xdg-terminal-exec --app-id=org.yutoriao.btop btop"
 
 # Battery icon only. A click opens the session menu (lock, log out, restart, shut down).
 [widget.battery]

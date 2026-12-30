@@ -14,21 +14,23 @@ window-rule {
     draw-border-with-background false
 }
 
+// btop from the CPU icon in the Noctalia bar (20-bar.toml). The bar starts it
+// with "xdg-terminal-exec --app-id=org.yutoriao.btop", because in a plain
+// Ghostty window the app-id is com.mitchellh.ghostty.
 window-rule {
-    match app-id=r#"btop"#
-    open-floating false
-    open-focused true
-    open-on-workspace "utils"
-
+    match app-id=r#"^org\.yutoriao\.btop$"#
     default-column-width { fixed 1200; }
     default-window-height { fixed 800; }
 }
 
-// Open the Noctalia settings window as floating.
-// https://docs.noctalia.dev/noctalia/compositor-settings/niri/
+// Open the Noctalia settings window as floating, with the size from the
+// Noctalia docs.
+// https://docs.noctalia.dev/noctalia/v5.8.0/compositor-settings/niri/
 window-rule {
-    match app-id="dev.noctalia.Noctalia"
+    match app-id=r#"^dev\.noctalia\.Noctalia$"#
     open-floating true
+    default-column-width { fixed 1080; }
+    default-window-height { fixed 920; }
 }
 
 // Open the keybinding search (yutoriao-keybindings, see binds.kdl) as a
@@ -38,16 +40,6 @@ window-rule {
     open-floating true
     default-column-width { fixed 1000; }
     default-window-height { fixed 700; }
-}
-
-// Work around WezTerm's initial configure bug
-// by setting an empty default-column-width.
-window-rule {
-    // This regular expression is intentionally made as specific as possible,
-    // since this is the default config, and we want no false positives.
-    // You can get away with just app-id="wezterm" if you want.
-    match app-id=r#"^org\.wezfurlong\.wezterm$"#
-    default-column-width {}
 }
 
 // Open the Firefox picture-in-picture player as floating by default.

@@ -8,10 +8,3 @@ layer-rule {
     match namespace="^noctalia-wallpaper"
     place-within-backdrop true
 }
-
-// No workspace shadows in the overview, because the workspaces are transparent.
-overview {
-    workspace-shadow {
-        off
-    }
-}

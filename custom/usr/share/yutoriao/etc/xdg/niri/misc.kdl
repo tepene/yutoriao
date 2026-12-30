@@ -19,6 +19,15 @@ debug {
 
 
 
+// No workspace shadows in the overview, because the workspaces are transparent
+// (background-color in layout.kdl, wallpaper on the backdrop in layer-rule.kdl).
+// https://niri-wm.github.io/niri/Configuration%3A-Miscellaneous.html#overview
+overview {
+    workspace-shadow {
+        off
+    }
+}
+
 hotkey-overlay {
     // YutoriAo: do not show the "Important Hotkeys" pop-up after each login.
     // Super+Shift+/ and "Keyboard Shortcuts" in the app menu show it.
