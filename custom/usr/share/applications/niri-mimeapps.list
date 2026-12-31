@@ -1,0 +1,9 @@
+# YutoriAo: default applications for the niri session.
+# niri sets XDG_CURRENT_DESKTOP=niri, so xdg-mime and GLib read this file.
+# A user's ~/.config/mimeapps.list has priority over this file.
+# Spec: https://specifications.freedesktop.org/mime-apps-spec/latest/file.html
+#
+# inode/directory: other apps, for example Disk Usage Analyzer, also claim
+# folders. Without this line, Super+E can open one of them.
+[Default Applications]
+inode/directory=org.gnome.Nautilus.desktop
