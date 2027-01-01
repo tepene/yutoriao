@@ -186,7 +186,9 @@ dnf5 install -y \
   --setopt=terra.gpgcheck=1 \
   --setopt="terra.gpgkey=file://${terra_key}" \
   terra-release
-cmp "${terra_key}" "/etc/pki/rpm-gpg/RPM-GPG-KEY-terra${fedora_version}"
+# terra-gpg-keys 45-4 (2026-12-31) moved the keys from /etc/pki/rpm-gpg to
+# /usr/share/pki/rpm-gpg. terra.repo reads the key from the new folder.
+cmp "${terra_key}" "/usr/share/pki/rpm-gpg/RPM-GPG-KEY-terra${fedora_version}"
 dnf5 install -y noctalia-greeter starship
 dnf5 config-manager setopt 'terra*.enabled=0'
 test -x /usr/bin/starship
