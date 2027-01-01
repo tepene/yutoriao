@@ -1,7 +1,17 @@
 // https://yalter.github.io/niri/Configuration%3A-Switch-Events.html
 
-// Lock the session and suspend when the laptop lid closes.
-// https://docs.noctalia.dev/noctalia/compositor-settings/niri/
-switch-events {
-    lid-close { spawn "noctalia" "msg" "session" "lock-and-suspend"; }
-}
+// YutoriAo: no lid-close action here. systemd-logind handles the lid:
+//   - Without an external monitor, logind suspends (HandleLidSwitch=suspend).
+//   - With a second monitor or a dock, logind does nothing
+//     (HandleLidSwitchDocked=ignore). niri turns off the laptop panel, and the
+//     session stays on the external monitor.
+// Noctalia locks the session before each suspend, also a lid-close suspend
+// from logind ([lockscreen].lock_before_suspend, default true).
+// A lid-close action here runs always, also with an external monitor.
+// Sources: man 5 logind.conf
+// https://docs.noctalia.dev/noctalia/v5.8.0/compositor-settings/niri/
+//
+// Example: a notification when the lid closes.
+// switch-events {
+//     lid-close { spawn "notify-send" "The laptop lid is closed!"; }
+// }
