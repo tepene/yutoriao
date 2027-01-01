@@ -39,6 +39,13 @@ input {
         // accel-speed 0.2
         // accel-profile "flat"
         // scroll-method "two-finger"
+        // YutoriAo: a press with one finger is a left click, with two fingers
+        // a right click, with three fingers a middle click. The position of
+        // the fingers on the touchpad has no effect. Without this line,
+        // libinput uses button areas on some touchpads: the bottom-right
+        // corner is the right click.
+        // https://wayland.freedesktop.org/libinput/doc/latest/clickpad-softbuttons.html
+        click-method "clickfinger"
         // disabled-on-external-mouse
     }
 
