@@ -68,6 +68,8 @@ dnf5 install -y \
 
 # QEMU with SPICE, OpenGL and virtio-gpu for 3D desktop guests.
 # edk2-ovmf (UEFI) and swtpm (TPM) are for UEFI guests and Windows 11.
+# virtiofsd shares host folders with a VM. bcvk (mise run vm) needs it to
+# install the image to the VM disk. https://github.com/bootc-dev/bcvk (README)
 dnf5 install -y \
   qemu-kvm-core \
   qemu-audio-pipewire \
@@ -85,7 +87,8 @@ dnf5 install -y \
   qemu-ui-spice-core \
   edk2-ovmf \
   swtpm \
-  swtpm-tools
+  swtpm-tools \
+  virtiofsd
 
 echo "::endgroup::"
 
