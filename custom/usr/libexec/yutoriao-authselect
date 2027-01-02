@@ -10,10 +10,18 @@
 # the script first changes to "yutoriao" and keeps the enabled features.
 # authselect makes a backup of the old PAM files. Restore it with
 # "authselect backup-restore <name>".
+#
+# The script always enables "with-altfiles". On ostree and bootc systems, many
+# system users (for example polkitd and systemd-resolve) are only in
+# /usr/lib/passwd. glibc finds them only with "altfiles" in nsswitch.conf.
+# If the file has "altfiles" but the authselect feature is not enabled,
+# authselect removes it when it writes the file again. Then polkit, resolved
+# and the greeter fail at the next boot, and the screen stays black.
 
 set -euo pipefail
 
 readonly PROFILE="yutoriao"
+readonly ALTFILES="with-altfiles"
 
 #######################################
 # Print the usage and stop.
@@ -32,7 +40,7 @@ usage() {
 #######################################
 select_profile() {
   local current
-  local -a parts
+  local -a parts features
   if ! current="$(authselect current --raw)"; then
     echo "authselect does not manage the PAM files on this system. Nothing changed." >&2
     exit 1
@@ -45,7 +53,11 @@ select_profile() {
       ;;
     local)
       echo "Changing the authselect profile from local to ${PROFILE}..."
-      authselect select "${PROFILE}" "${parts[@]:1}" \
+      features=("${parts[@]:1}")
+      if [[ " ${features[*]} " != *" ${ALTFILES} "* ]]; then
+        features+=("${ALTFILES}")
+      fi
+      authselect select "${PROFILE}" "${features[@]}" \
         --backup="before-${PROFILE}-$(date +%Y%m%d-%H%M%S)"
       ;;
     *)
@@ -53,6 +65,22 @@ select_profile() {
       exit 1
       ;;
   esac
+}
+
+#######################################
+# Stop with an error if nsswitch.conf does not use altfiles.
+# Arguments:
+#   None
+#######################################
+check_altfiles() {
+  local database
+  for database in passwd group; do
+    if ! grep -Eq "^${database}:.*[[:space:]]altfiles([[:space:]]|$)" /etc/nsswitch.conf; then
+      echo "altfiles is missing for ${database} in /etc/nsswitch.conf. Do not reboot." >&2
+      echo "Run: sudo authselect enable-feature ${ALTFILES}" >&2
+      exit 1
+    fi
+  done
 }
 
 main() {
@@ -68,10 +96,13 @@ main() {
   case "${action}" in
     enable)
       select_profile
+      # Also repairs a system on which an older version removed altfiles.
+      authselect enable-feature "${ALTFILES}"
       authselect enable-feature "${feature}"
       ;;
     disable)
-      # Disabling needs no profile change.
+      # Disabling needs no profile change, but it writes nsswitch.conf again.
+      authselect enable-feature "${ALTFILES}"
       authselect disable-feature "${feature}"
       ;;
     *)
@@ -79,6 +110,7 @@ main() {
       ;;
   esac
 
+  check_altfiles
   authselect current
 }
 
